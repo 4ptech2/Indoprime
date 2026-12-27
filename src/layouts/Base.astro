@@ -52,6 +52,8 @@ const address = new URL(Astro.url.pathname, Astro.site);
     </noscript>
   </head>
   <body>
+    {/* Cloudflare hides email addresses and brings them back with a script. The law wants ours readable, so these two marks stop that. */}
+    <!--email_off-->
     <a class="skip-link visually-hidden button" href="#content">Skip to content</a>
     <Header home={home} />
     <main id="content" tabindex="-1">
@@ -62,6 +64,7 @@ const address = new URL(Astro.url.pathname, Astro.site);
     <script>
       import '../scripts/enquiry';
     </script>
+    <!--/email_off-->
   </body>
 </html>
 

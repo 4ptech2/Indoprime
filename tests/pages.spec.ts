@@ -91,6 +91,16 @@ test('the catalogue is the PDF from the kit, at its address', async ({ request }
 
 for (const address of [...pages, NOWHERE]) {
   test.describe(address, () => {
+    // Cloudflare turns every email address into "[email protected]" and lets a script put it back, unless these marks stand around it.
+    test("asks the host to leave the company's email address readable", async ({ request }) => {
+      const html = await (await request.get(address)).text();
+      const body = html.slice(html.indexOf('<body'));
+      const marked = body.slice(body.indexOf('<!--email_off-->'), body.lastIndexOf('<!--/email_off-->'));
+      const times = (text: string) => text.split('laveena.belani@ipgexports.com').length - 1;
+      expect(times(body)).toBeGreaterThan(1);
+      expect(times(marked)).toBe(times(body));
+    });
+
     test('has the six company details as text in the footer', async ({ page }) => {
       await page.goto(address);
       const footer = plain(await page.getByRole('contentinfo').innerText());
