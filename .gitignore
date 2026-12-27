@@ -19,3 +19,6 @@ playwright-report/
 *.xlsx
 
 .DS_Store
+
+# The research report names other companies and stays out of the public repository
+docs/research/

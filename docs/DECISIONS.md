@@ -24,3 +24,8 @@ Each choice that differs from `docs/BRIEF.md`, or that the brief left open, with
 | The border band has the words "Previous" and "Next" below it, and its pictures are a little wider on very wide screens | Words need no explaining. The band never moves by itself |
 | The home page has the company details twice, in the company section and in the footer. The footer starts with the page links | The brief asks for both places. With the links between them, the same lines do not stand directly below each other |
 | A few files more than in section 10: `Pic`, `Hero`, `fonts.css`, `range.ts`, `menu.ts`, `pictures.ts`, `catalogue-pdf.ts`, `scripts/enquiry.ts`, and a test file each for the home page and for large letters | Each keeps one matter in one place |
+
+## Public repository
+
+- The owner chose on 27 December 2026 to keep the GitHub repository public. The brief expected a private one.
+- The research report is not in the repository, because it discusses other companies by name. The brief asked for it in `docs/research/`. Git ignores that folder.
