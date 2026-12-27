@@ -86,17 +86,17 @@ for (const address of pages) {
       });
     }
 
-    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-      test(`does not scroll sideways at ${width} px`, async ({ page }) => {
+    test('does not scroll sideways at 320, 390, 768, 1024, 1440 and 1920 px', async ({ page }) => {
+      await page.goto(address);
+      for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(address);
         const wider = await page.evaluate(() => {
           scrollTo({ left: 500, behavior: 'instant' });
           return { moved: scrollX, extra: document.documentElement.scrollWidth - innerWidth };
         });
-        expect(wider).toEqual({ moved: 0, extra: 0 });
-      });
-    }
+        expect(wider, `at ${width} px`).toEqual({ moved: 0, extra: 0 });
+      }
+    });
 
     test('asks no other website for anything, sets no cookie and breaks no safety rule', async ({ page, context }) => {
       const outside: string[] = [];
@@ -169,7 +169,8 @@ for (const address of pages) {
     test('links lead to pages in the site map, and the contact links are right', async ({ page, request }) => {
       await page.goto(address);
       const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
-      const inside = links.filter((href) => href.startsWith('/')).map((href) => href.split('#')[0]!);
+      // "Request samples" opens the form with samples already chosen.
+      const inside = links.filter((href) => href.startsWith('/')).map((href) => href.replace(/^\/enquiry\/\?for=samples$/, '/enquiry/').split('#')[0]!);
       const pdf = '/catalogue/indoprime-bath-linen-catalogue.pdf';
       expect(inside.filter((href) => href !== pdf && !siteMap.includes(href))).toEqual([]);
       if (inside.includes(pdf)) {

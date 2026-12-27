@@ -1,0 +1,264 @@
+---
+// Every row of one kind of towel. On narrow screens each row becomes a block. The roles stay in
+// the HTML, because some browsers forget that it is a table as soon as its rows are laid out anew.
+import { grams, gsm, inches, size, unbroken } from '../lib/format';
+import type { TowelType } from '../lib/towel-facts';
+import EnquiryButton from './EnquiryButton.astro';
+
+interface Props {
+  type: TowelType;
+}
+
+const { type } = Astro.props;
+const { items } = type;
+const named = new Set(items.map((item) => item.name)).size > 1;
+/** The size without its unit, which stands in the heading of the column. */
+const bare = (cm: number[]) => size(cm).replace(/\scm$/, '');
+---
+
+<table role="table" class:list={{ named }}>
+  <caption class="visually-hidden">{type.name}: every size, GSM and weight</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      {named && <th role="columnheader" scope="col">Product</th>}
+      <th role="columnheader" scope="col">Size (cm)</th>
+      <th role="columnheader" scope="col">Size (in)</th>
+      <th role="columnheader" scope="col">GSM</th>
+      <th role="columnheader" scope="col">Piece weight</th>
+      <th role="columnheader" scope="col">{type.detail_heading}</th>
+      <th role="columnheader" scope="col" data-needs-script><span class="visually-hidden">Your enquiry</span></th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {
+      items.map((item, n) => {
+        // Seven rows in a row are a "Bath towel". The name shows once, and is read out for each.
+        const again = named && items[n - 1]?.name === item.name;
+        return (
+          <tr role="row" class:list={{ again }}>
+            {named && (
+              <th role="rowheader" scope="row" class="name">
+                <span class:list={{ 'visually-hidden': again }}>{item.name}</span>
+              </th>
+            )}
+            <th role="rowheader" scope="row" class="cm">
+              {bare(item.cm)}<span class="unit">&nbsp;cm</span>
+            </th>
+            <td role="cell" class="inches">
+              {inches(item.inches)}<span class="unit">&nbsp;in</span>
+            </td>
+            <td role="cell" class="gsm">
+              {gsm(item.gsm)}<span class="unit">&nbsp;GSM</span>
+            </td>
+            <td role="cell" class="weight">
+              {grams(item.weight_g)}
+            </td>
+            <td role="cell" class="detail">
+              {unbroken(item.detail)}
+            </td>
+            <td role="cell" class="add" data-needs-script>
+              <EnquiryButton id={item.id} towel={`${size(item.cm)}, ${grams(item.weight_g)}`} />
+            </td>
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>
+
+<style>
+  table {
+    inline-size: 100%;
+    border-block-start: 1px solid var(--navy);
+    border-spacing: 0;
+    font-size: 0.97rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+
+  th,
+  td {
+    padding: 0;
+    font-weight: 400;
+    text-align: start;
+  }
+
+  .name,
+  .weight {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .cm,
+  .inches,
+  .gsm,
+  .weight {
+    white-space: nowrap;
+  }
+
+  /* Blocks: size and weight on the first line, GSM and border on the second, then the button. */
+  @media (max-width: 61.99em) {
+    table,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template:
+        'name name name name' auto
+        'cm inches . weight' auto
+        'gsm detail detail detail' auto
+        'add add add add' auto / auto auto minmax(0, 1fr) auto;
+      gap: 0.15rem 0.85rem;
+      align-items: baseline;
+      padding-block: 1.1rem;
+      border-block-end: 1px solid var(--rule);
+    }
+
+    .name {
+      grid-area: name;
+      font: 500 1.18rem / 1.4 var(--display);
+    }
+
+    .again .name {
+      display: contents;
+    }
+
+    .cm {
+      grid-area: cm;
+      color: var(--navy);
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .inches {
+      grid-area: inches;
+      color: var(--grey);
+      font-size: 0.9rem;
+    }
+
+    .weight {
+      grid-area: weight;
+      font-size: 1.0625rem;
+    }
+
+    .gsm {
+      grid-area: gsm;
+    }
+
+    .detail {
+      grid-area: detail;
+    }
+
+    .add {
+      grid-area: add;
+      margin-block-start: 0.7rem;
+    }
+  }
+
+  /* On the narrowest phones, or with very large letters, the inches get a line of their own. */
+  @media (max-width: 21.99em) {
+    tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .name,
+    .inches,
+    .add {
+      flex-basis: 100%;
+    }
+
+    .cm {
+      margin-inline-end: auto;
+    }
+
+    .inches,
+    .gsm,
+    .detail {
+      order: 1;
+    }
+
+    .add {
+      order: 2;
+    }
+  }
+
+  /* Two blocks side by side on a tablet. */
+  @media (min-width: 43.75em) and (max-width: 61.99em) {
+    tbody {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    tbody tr {
+      align-content: start;
+      grid-template-rows: auto auto 1fr auto;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .unit {
+      display: none;
+    }
+
+    th,
+    td {
+      padding: 0.55rem 1.25rem 0.55rem 0;
+      border-block-end: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+
+    thead th {
+      padding-block: 0.8rem;
+      color: var(--navy);
+      font-size: var(--size-label);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* The line below a name comes when the next name does. */
+    tr:has(+ .again) .name {
+      border-block-end-color: transparent;
+    }
+
+    .cm,
+    .inches,
+    .weight {
+      inline-size: 15%;
+    }
+
+    .gsm {
+      inline-size: 11%;
+    }
+
+    .named .name {
+      inline-size: 17%;
+    }
+
+    .named .cm,
+    .named .gsm {
+      inline-size: 9%;
+    }
+
+    .named .inches,
+    .named .weight {
+      inline-size: 11%;
+    }
+
+    .add {
+      inline-size: 12.6rem;
+      padding-inline-end: 0;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+// A sentence whose numbers and names stay together.
+// Without this, a browser may break "45–60 days" after the dash, or "four-line" after the hyphen.
+import { unbroken } from '../lib/format';
+
+interface Props {
+  text: string;
+}
+
+const parts = unbroken(Astro.props.text).split(/(\d+–\d+|\w+-line|wash-care)/i);
+---
+
+{parts.map((part, n) => (n % 2 ? <span class="nowrap">{part}</span> : part))}

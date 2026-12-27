@@ -1,0 +1,222 @@
+---
+import wide from '../../assets/images/white-towels-wide.jpg';
+import ClosingBand from '../../components/ClosingBand.astro';
+import GsmCheck from '../../components/GsmCheck.astro';
+import Pic from '../../components/Pic.astro';
+import RangeList from '../../components/RangeList.astro';
+import SizesToScale from '../../components/SizesToScale.astro';
+import { types } from '../../data/products.json';
+import Base from '../../layouts/Base.astro';
+import { unbroken } from '../../lib/format';
+
+const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
+---
+
+<Base
+  title="Towel range: sizes, GSM and weights | Indoprime"
+  description="Nine kinds of terry towel in one table, with sizes in cm and inches, GSM and piece weight. Colours matched to a Pantone number."
+>
+  <section class="intro">
+    <div class="wrap">
+      <div class="opening">
+        <h1>The range at a glance</h1>
+        <p class="lead">
+          White bath towels from {unbroken(bathTowels.weight.replace('–', ' to '))} with matching hand towels, face towels and
+          bathmats, plus pool, gym and salon towels.
+        </p>
+      </div>
+      <table>
+        <caption class="visually-hidden">The nine kinds of towel with their sizes, GSM and piece weights</caption>
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Sizes (cm)</th>
+            <th scope="col">Sizes (in)</th>
+            <th scope="col">GSM</th>
+            <th scope="col">Piece weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            types.map((type) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/towels/${type.slug}/`}>{type.name}</a>
+                </th>
+                <td>{unbroken(type.sizes_cm)}</td>
+                <td>{unbroken(type.sizes_in)}</td>
+                <td>{type.gsm}</td>
+                <td class="weight">{unbroken(type.weight)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <div class="pictures" data-pictures>
+        <RangeList picturesOnly />
+      </div>
+      <p class="colours">All products are available in colours matched to a Pantone number, subject to product specifications.</p>
+    </div>
+  </section>
+
+  <div class="wide">
+    <Pic
+      src={wide}
+      alt="Folded white bath towels with three-line borders, a rolled towel on top and three rolled hand towels beside them"
+      widths={[640, 960, 1440, 2200]}
+      sizes="(min-width: 700px) 100vw, 160vw"
+    />
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="opening">
+        <h2>Main sizes, drawn to the same scale</h2>
+        <p>Width × length in centimetres. The gold lines show where the borders sit.</p>
+      </div>
+      <SizesToScale />
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap">
+      <div class="opening">
+        <h2>Check a weight</h2>
+        <p>Type a size and a piece weight to see the GSM, or go the other way and find the piece weight.</p>
+      </div>
+      <GsmCheck />
+    </div>
+  </section>
+
+  <section class="section tint">
+    <dl class="wrap terms">
+      <div>
+        <dt>GSM</dt>
+        <dd>Grams per square metre. Higher means thicker and heavier.</dd>
+      </div>
+      <div>
+        <dt>Piece weight</dt>
+        <dd>What one finished towel weighs.</dd>
+      </div>
+      <div>
+        <dt>Tolerances</dt>
+        <dd>Sizes and weights are nominal. We confirm tolerances with each order.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <ClosingBand />
+</Base>
+
+<style>
+  table {
+    display: none;
+    inline-size: 100%;
+    border-block-start: 1px solid var(--navy);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+
+  th,
+  td {
+    padding: 0.2rem 1.5rem 0.2rem 0;
+    border-block-end: 1px solid var(--rule);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  th:last-child,
+  td:last-child {
+    inline-size: 9rem;
+    padding-inline-end: 0;
+  }
+
+  thead th {
+    padding-block: 0.8rem;
+    color: var(--navy);
+    font-size: var(--size-label);
+    font-weight: 600;
+  }
+
+  tbody a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 48px;
+    color: var(--navy);
+    font: 400 1.3rem / 1.25 var(--display);
+    text-decoration: underline 1px var(--rule);
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .weight {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .colours {
+    margin-block-start: 1.75rem;
+    color: var(--grey);
+    font-size: var(--size-label);
+  }
+
+  .wide {
+    overflow: hidden;
+    background: var(--tint);
+  }
+
+  .wide :global(img) {
+    inline-size: 100%;
+    aspect-ratio: 1.45;
+    object-fit: cover;
+    object-position: left;
+  }
+
+  .terms {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+
+  .terms > div {
+    border-block-start: 1px solid var(--navy);
+    padding-block-start: 1rem;
+  }
+
+  dt {
+    color: var(--navy);
+    font: 500 1.35rem / 1.25 var(--display);
+  }
+
+  dd {
+    margin-block-start: 0.35rem;
+  }
+
+  @media (hover: hover) {
+    tbody a:hover {
+      text-decoration-color: var(--gold);
+    }
+  }
+
+  @media (min-width: 43.75em) {
+    .wide :global(img) {
+      aspect-ratio: 2200 / 882;
+    }
+  }
+
+  @media (min-width: 51.25em) {
+    .terms {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 62em) {
+    table {
+      display: table;
+    }
+
+    .pictures {
+      display: none;
+    }
+  }
+</style>

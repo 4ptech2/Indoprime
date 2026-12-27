@@ -7,6 +7,12 @@ import { towels } from '../lib/range';
 import EnquiryButton from './EnquiryButton.astro';
 import Pic from './Pic.astro';
 
+interface Props {
+  /** On the page of the white bath towels, the stack is the first picture a visitor sees. */
+  first?: boolean;
+}
+
+const { first = false } = Astro.props;
 const start = towels.get(picker.default)!;
 
 // Each towel gets the part of the picture from halfway to the towel above to halfway to the one below.
@@ -33,6 +39,7 @@ const marks = picker.towels.map(({ id, button, x, y }, n, all) => {
         alt="Seven white bath towels stacked by weight, from 320 g at the top to 600 g, on a bath sheet with a four-line border"
         widths={[700, 1050, 1600, 2400]}
         sizes="(min-width: 1464px) 1056px, (min-width: 1100px) calc(90vw - 264px), (min-width: 700px) calc(135vw - 396px), 150vw"
+        first={first}
       />
       {
         marks.map(({ towel, top, height }) => (

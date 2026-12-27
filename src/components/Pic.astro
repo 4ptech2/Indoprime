@@ -11,9 +11,11 @@ interface Props {
   widths: number[];
   /** How wide the picture is shown, for the browser to choose from those widths. */
   sizes: string;
+  /** For the one picture that a visitor sees first. All others load when they come near. */
+  first?: boolean;
 }
 
-const { src, alt, widths, sizes } = Astro.props;
+const { src, alt, widths, sizes, first = false } = Astro.props;
 ---
 
 <Picture
@@ -23,6 +25,7 @@ const { src, alt, widths, sizes } = Astro.props;
   sizes={sizes}
   formats={['avif', 'webp']}
   quality={80}
-  loading="lazy"
+  loading={first ? 'eager' : 'lazy'}
+  fetchpriority={first ? 'high' : undefined}
   decoding="async"
 />

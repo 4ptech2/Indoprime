@@ -34,7 +34,8 @@ h3 {
 }
 
 h1 {
-  font-size: var(--size-h1);
+  /* At most a sixth of the window: with very large letters on a phone, long words still fit on a line. */
+  font-size: min(var(--size-h1), 16.5vw);
   line-height: 1.05;
   letter-spacing: -0.018em;
 }
@@ -123,6 +124,14 @@ main:focus {
   color: var(--plain);
 }
 
+.white {
+  background: var(--white);
+}
+
+.tint {
+  background: var(--tint);
+}
+
 .wrap {
   inline-size: 100%;
   max-inline-size: calc(var(--content) + 2 * var(--margin));
@@ -132,6 +141,17 @@ main:focus {
 
 .section {
   padding-block: var(--section);
+}
+
+/* The first part of an inner page: less room above, because the header is right there. */
+.intro {
+  padding-block: clamp(2rem, 4.5vw, 4rem) var(--section);
+}
+
+.lead {
+  color: var(--strong);
+  font-size: 1.2rem;
+  line-height: 1.5;
 }
 
 /* A section opens with its heading on the left and a sentence or two on the right. */

@@ -1,0 +1,145 @@
+---
+import ClosingBand from '../components/ClosingBand.astro';
+import Pic from '../components/Pic.astro';
+import borders from '../data/borders.json';
+import Base from '../layouts/Base.astro';
+import { picture } from '../lib/pictures';
+---
+
+<Base
+  title="Nine woven towel borders | Indoprime"
+  description="Rib, cross, three-line, four-line, herringbone, diamond, Greek key crepe, fine-line crepe and borderless, shown close up. Woven in, not sewn on."
+>
+  <section class="intro">
+    <div class="wrap">
+      <div class="opening">
+        <h1>Nine finishes, woven into the towel</h1>
+        <p class="lead">The border sets the character of the towel. Each one is woven in, not sewn on.</p>
+      </div>
+      <ul class="borders" role="list" data-borders>
+        {
+          borders.map((border, n) => (
+            <li id={border.id}>
+              <Pic
+                src={picture(border.image)}
+                alt={`${border.name} border, close up`}
+                widths={[400, 600, 800, 1000]}
+                sizes="(min-width: 1467px) 440px, (min-width: 820px) 30vw, (min-width: 700px) 45vw, 100vw"
+                first={n === 0}
+              />
+              <h2>{border.name}</h2>
+              <p>{border.description}</p>
+              <p class="used">Used on: {border.used_on}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap offers">
+      <div>
+        <h2>Your border, your towel</h2>
+        <p>
+          Ask for any of these borders on other sizes and weights, subject to product specifications. Dobby patterns can be
+          made to your design.
+        </p>
+      </div>
+      <div>
+        <h2>Your name on it</h2>
+        <p>Logo embroidery and custom wash-care labels can be added to your order.</p>
+      </div>
+      <p class="last">Pictures are illustrative. Ask for a sample to check a border before you order.</p>
+    </div>
+  </section>
+
+  <ClosingBand />
+</Base>
+
+<style>
+  .borders {
+    display: grid;
+    row-gap: 2.25rem;
+    margin-inline: calc(-1 * var(--margin));
+  }
+
+  .borders :global(img) {
+    inline-size: 100%;
+    aspect-ratio: 1.62;
+    object-fit: cover;
+    margin-block-end: 0.9rem;
+  }
+
+  .borders h2,
+  .borders p {
+    padding-inline: var(--margin);
+  }
+
+  .borders h2 {
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 6px;
+  }
+
+  /* The border that a link led to. */
+  .borders li:target h2 {
+    text-decoration-color: var(--gold);
+  }
+
+  .borders p {
+    margin-block-start: 0.2rem;
+    line-height: 1.5;
+  }
+
+  .borders .used {
+    color: var(--gold-dark);
+    font-size: var(--size-label);
+    font-weight: 500;
+  }
+
+  .offers {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+
+  .offers p {
+    margin-block-start: 0.75rem;
+  }
+
+  .offers .last {
+    margin: 0;
+    color: var(--grey);
+    font-size: var(--size-label);
+  }
+
+  @media (min-width: 43.75em) {
+    .borders {
+      grid-template-columns: 1fr 1fr;
+      margin-inline: 0;
+    }
+
+    .borders h2,
+    .borders p {
+      padding-inline: 0 1.5rem;
+    }
+  }
+
+  @media (min-width: 51.25em) {
+    .borders {
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 3rem;
+    }
+
+    .offers {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .offers .last {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -14,17 +14,23 @@ for (const address of pages) {
       if (await sheet.count()) await sheet.click(); // the longest weight, "565–800 g"
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
-      const cut = await page.locator('h1, h2, h3, p, dt, dd, a, button, label span').evaluateAll((all) =>
-        (all as HTMLElement[])
-          .filter((el) => el.checkVisibility() && !el.closest('[data-band] ul'))
-          .filter((el) => getComputedStyle(el).clipPath === 'none' && el.innerText.trim())
-          .filter((el) => {
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            return range.getBoundingClientRect().right > (el.closest('[data-panel], fieldset label') ?? document.body).getBoundingClientRect().right + 1;
-          })
-          .map((el) => el.innerText.slice(0, 40)),
-      );
+      // Every piece of text that can be seen, and the box it has to stay in.
+      // The border band and the drawing of the sizes are meant to be moved sideways.
+      const cut = await page.evaluate(() => {
+        const hidden = (el: Element | null): boolean => !!el && (getComputedStyle(el).clipPath !== 'none' || hidden(el.parentElement));
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const out: string[] = [];
+        while (walker.nextNode()) {
+          const text = walker.currentNode;
+          const el = text.parentElement!;
+          if (!text.textContent!.trim() || !el.checkVisibility() || el.closest('[data-band] ul, [data-scale]') || hidden(el)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          const box = (el.closest('[data-panel], fieldset label') ?? document.body).getBoundingClientRect();
+          if (range.getBoundingClientRect().right > box.right + 1) out.push(text.textContent!.trim().slice(0, 40));
+        }
+        return out;
+      });
       expect(cut).toEqual([]);
     });
   }

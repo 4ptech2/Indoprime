@@ -1,0 +1,33 @@
+---
+import { whatsappLink } from '../lib/whatsapp';
+---
+
+<section class="section on-navy">
+  <div class="wrap">
+    <h2>Tell us what you buy now</h2>
+    <div>
+      <p>Size, weight, border and a rough quantity are enough to start. Samples can be sent at cost.</p>
+      <p class="buttons">
+        <a class="button" href="/enquiry/">Request a quotation</a>
+        <a class="button second" href={whatsappLink([])} data-whatsapp>Chat on WhatsApp</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wrap {
+    display: grid;
+    gap: 1rem 3rem;
+  }
+
+  .buttons {
+    margin-block-start: 1.75rem;
+  }
+
+  @media (min-width: 51.25em) {
+    .wrap {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+</style>

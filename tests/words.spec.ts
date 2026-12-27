@@ -29,7 +29,9 @@ for (const address of pages) {
 
   test(`${address} shows no size, GSM or weight that is not in the catalogue`, async ({ page }) => {
     await page.goto(address);
-    const text = plain((await page.locator('body').textContent()) ?? '');
+    // "2/20 × 12s" is a yarn, not a size.
+    const yarns = rows.map((row) => plain(row.detail)).filter((detail) => /\d/.test(detail));
+    const text = yarns.reduce((rest, yarn) => rest.replaceAll(yarn, ''), plain((await page.locator('body').textContent()) ?? ''));
     const sizes = new Set(rows.flatMap((row) => [row.cm.join(' × '), row.inches.map((n) => n.toFixed(1)).join(' × ')]));
     const weights = new Set(rows.flatMap((row) => row.weight_g));
     const densities = new Set(rows.flatMap((row) => row.gsm));

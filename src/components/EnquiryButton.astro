@@ -2,15 +2,21 @@
 interface Props {
   /** The towel's id in products.json. */
   id: string;
+  /** In a table: a quieter button that also says, to screen readers, which towel it adds. */
+  towel?: string;
 }
 
-const { id } = Astro.props;
+const { id, towel } = Astro.props;
 ---
 
-<div class="enquiry" data-enquiry={id} data-needs-script>
-  <button type="button" class="button" data-add>Add to enquiry</button>
+<div class:list={['enquiry', { quiet: towel }]} data-enquiry={id} data-needs-script>
+  <button type="button" class:list={['button', { second: towel }]} data-add
+    >Add to enquiry{towel && <span class="visually-hidden">: {towel}</span>}</button
+  >
   <p data-added hidden>
-    In your enquiry. <button type="button" class="link" data-remove>Remove</button>
+    In your enquiry. <button type="button" class="link" data-remove
+      >Remove{towel && <span class="visually-hidden">: {towel}</span>}</button
+    >
   </p>
 </div>
 
@@ -31,5 +37,27 @@ const { id } = Astro.props;
 
   .link {
     padding: 0;
+  }
+
+  .quiet .button,
+  .quiet p {
+    min-block-size: 46px;
+    font-size: var(--size-label);
+  }
+
+  .quiet .button {
+    padding-inline: 0.75rem;
+    border-color: var(--rule);
+  }
+
+  .quiet p {
+    justify-content: space-between;
+    padding-inline: 1px;
+  }
+
+  @media (hover: hover) {
+    .quiet .button:hover {
+      border-color: var(--navy);
+    }
   }
 </style>

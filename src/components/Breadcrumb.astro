@@ -1,0 +1,46 @@
+---
+interface Props {
+  /** The pages above this one, from the top down. */
+  above: { name: string; href: string }[];
+  /** The name of this page. */
+  name: string;
+}
+
+const { above, name } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb">
+  <ol role="list">
+    {
+      above.map((page) => (
+        <li>
+          <a href={page.href}>{page.name}</a> <span aria-hidden="true">/</span>
+        </li>
+      ))
+    }
+    <li aria-current="page">{name}</li>
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    min-block-size: 44px;
+    color: var(--grey);
+    font-size: var(--size-label);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-inline-end: 0.25rem;
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: underline 1px var(--gold);
+    text-underline-offset: 5px;
+  }
+</style>

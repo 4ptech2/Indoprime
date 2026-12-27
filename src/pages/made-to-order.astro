@@ -1,0 +1,310 @@
+---
+import embroidery from '../assets/images/logo-embroidery.jpg';
+import ClosingBand from '../components/ClosingBand.astro';
+import Pic from '../components/Pic.astro';
+import Text from '../components/Text.astro';
+import Base from '../layouts/Base.astro';
+
+const steps = [
+  {
+    name: 'Choose your range',
+    text: 'Start from any size, weight and border in the catalogue, or send us your own target specification.',
+  },
+  {
+    name: 'Define your configuration',
+    text: 'We can discuss fibre composition, colour, GSM and piece weight, dimensions and finishing. Brand-name or logo embroidery and custom wash-care labels are available, subject to the minimum order quantity (MOQ). Share your estimated quantity and we will work through the MOQ with you.',
+  },
+  {
+    name: 'Review samples',
+    text: 'Samples can be sent at cost. Check the size, weight, colour, feel and finish for yourself. Adjustments can be discussed before you confirm the order.',
+  },
+  {
+    name: 'Confirm quantity and order terms',
+    text: 'Products are made to order. A standard MOQ generally applies, with possible flexibility on regular products. New developments and special compositions have their own MOQ.',
+  },
+  {
+    name: 'Receive the quotation and production plan',
+    text: 'Rates change weekly, so each enquiry is quoted individually, in the currency you ask for, FOB at the agreed port of loading or CIF to your destination port. Production is generally planned within 45–60 days, and the quotation confirms the schedule.',
+  },
+];
+
+const customise = [
+  'Colour',
+  'GSM and piece weight',
+  'Fibre composition',
+  'Dimensions',
+  'Border and hem finish',
+  'Brand-name or logo embroidery',
+  'Custom wash-care labels',
+  'Individual packs, bulk or master cartons',
+];
+
+const brief = [
+  'Product and intended use',
+  'Size and GSM or piece weight',
+  'Border and hem finish',
+  'Fibre composition',
+  'Colour or Pantone reference',
+  'Estimated quantities',
+  'Embroidery, labels and packing',
+  'Destination port and delivery window',
+  'Currency and FOB or CIF terms',
+];
+
+const questions = [
+  {
+    question: 'What is the minimum order?',
+    answer:
+      'A standard minimum order quantity generally applies, with possible flexibility on regular products. New developments and special compositions have their own. Tell us your estimated quantity and we will work through it with you.',
+  },
+  {
+    question: 'Can I see samples first?',
+    answer: 'Yes. Samples can be sent at cost, so you can check the size, weight, colour, feel and finish for yourself.',
+  },
+  {
+    question: 'Why are there no prices here?',
+    answer: 'Rates change weekly, so we quote each enquiry individually, in the currency you ask for.',
+  },
+  {
+    question: 'How long does production take?',
+    answer: 'Production is generally planned within 45–60 days, and the quotation confirms the schedule.',
+  },
+  {
+    question: 'Can different towels share a container?',
+    answer: 'Yes. Bath towels, hand towels and bathmats can travel in one container.',
+  },
+  {
+    question: 'Do you own a mill?',
+    answer:
+      'No. We are an export company. We place your order with an Indian mill, check the goods and ship them under our own name.',
+  },
+];
+---
+
+<Base
+  title="Custom towels with your logo | Indoprime"
+  description="How to order towels made to your size, GSM, colour and border, with logo embroidery and wash-care labels, subject to a minimum order quantity."
+>
+  <section class="intro">
+    <div class="wrap top">
+      <div class="words">
+        <h1>Build your bath linen programme</h1>
+        <p class="lead">Choose from the illustrated range or discuss a programme configured around your requirements.</p>
+        <p class="buttons">
+          <a class="button" href="/enquiry/">Request a quotation</a>
+          <a class="button second" href="/enquiry/?for=samples">Request samples</a>
+        </p>
+      </div>
+      <div class="picture">
+        <Pic
+          src={embroidery}
+          alt="White towel embroidered with the words Your Logo in blue, on a navy and a sand-coloured towel"
+          widths={[400, 600, 800, 1200]}
+          sizes="(min-width: 1467px) 527px, (min-width: 820px) calc(37.5vw - 23px), 100vw"
+          first
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap order">
+      <div>
+        <h2>The five steps of an order</h2>
+        <ol role="list">
+          {
+            steps.map((step) => (
+              <li>
+                <h3>{step.name}</h3>
+                <p><Text text={step.text} /></p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="customise">
+        <h2>What you can customise</h2>
+        <ul role="list">{customise.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="opening">
+        <h2>What to send us</h2>
+        <p>A short brief is enough to begin. Tell us what you can from this list, and we will work out the rest with you.</p>
+      </div>
+      <ul class="brief" role="list">{brief.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <h2>Common questions</h2>
+      <div class="questions">
+        {
+          questions.map(({ question, answer }) => (
+            <div>
+              <h3>{question}</h3>
+              <p><Text text={answer} /></p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ClosingBand />
+</Base>
+
+<style>
+  .top {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .top > * {
+    min-inline-size: 0;
+  }
+
+  .words .lead {
+    margin-block-start: 1rem;
+    max-inline-size: 40ch;
+  }
+
+  .words .buttons {
+    margin-block-start: 1.75rem;
+  }
+
+  .picture {
+    margin-inline: calc(-1 * var(--margin));
+    background: var(--tint);
+  }
+
+  .picture :global(img) {
+    inline-size: 100%;
+  }
+
+  /* The five steps, with what can be customised beside them, as in the catalogue */
+  .order {
+    display: grid;
+    gap: 3rem;
+  }
+
+  ol {
+    margin-block-start: 1.75rem;
+    border-block-start: 1px solid var(--navy);
+    counter-reset: step;
+  }
+
+  ol li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    padding-block: 1.25rem 1.5rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  ol li::before {
+    content: counter(step);
+    grid-row: span 2;
+    color: var(--gold);
+    font: 400 2.1rem / 1 var(--display);
+  }
+
+  h3 {
+    font-size: 1.35rem;
+  }
+
+  h3 + p {
+    margin-block-start: 0.35rem;
+  }
+
+  .customise {
+    align-self: start;
+    padding: 1.5rem 1.25rem 0.75rem;
+    background: var(--tint);
+  }
+
+  .customise h2 {
+    margin-block-end: 0.75rem;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .customise li,
+  .brief li {
+    padding-block: 0.65rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--navy);
+    line-height: 1.45;
+  }
+
+  .brief li:first-child {
+    border-block-start-color: var(--navy);
+  }
+
+  .questions {
+    display: grid;
+    gap: 2rem 3rem;
+    margin-block-start: 1.75rem;
+  }
+
+  @media (min-width: 43.75em) {
+    .brief {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2rem;
+    }
+
+    .brief li:nth-child(2) {
+      border-block-start-color: var(--navy);
+    }
+
+    .questions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 51.25em) {
+    .top {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      gap: 3.5rem;
+    }
+
+    .picture {
+      margin-inline: 0;
+    }
+
+    .brief {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .brief li:nth-child(3) {
+      border-block-start-color: var(--navy);
+    }
+
+    .questions {
+      gap: 2.75rem 4rem;
+      margin-block-start: 2.75rem;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .order {
+      grid-template-columns: 7fr 5fr;
+      gap: 4.5rem;
+    }
+
+    .customise {
+      padding: 2rem 2rem 1.25rem;
+    }
+
+    ol {
+      margin-block-start: 2.5rem;
+    }
+  }
+</style>

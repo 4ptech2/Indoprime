@@ -25,6 +25,24 @@ Each choice that differs from `docs/BRIEF.md`, or that the brief left open, with
 | The home page has the company details twice, in the company section and in the footer. The footer starts with the page links | The brief asks for both places. With the links between them, the same lines do not stand directly below each other |
 | A few files more than in section 10: `Pic`, `Hero`, `fonts.css`, `range.ts`, `menu.ts`, `pictures.ts`, `catalogue-pdf.ts`, `scripts/enquiry.ts`, and a test file each for the home page and for large letters | Each keeps one matter in one place |
 
+## Stage 2, December 2026
+
+The owner asked on 27 December 2026 for all stages in one go, by the designer's own recommendations. The stops after stages 3 and 5 therefore fall away. Whatever section 16 calls "before launch" still waits for the owner.
+
+| Choice | Reason |
+|---|---|
+| On `/towels/` the table comes first and the wide picture after it, with the catalogue's line about Pantone colours below | The buyer sees nine names, sizes and weights at once. Touching a row changes nothing further down |
+| Tables start at 992 px. Narrower windows show each towel as a block, two beside each other on tablets | Seven columns do not fit in less. The table keeps its meaning for screen readers either way |
+| On phones the inches stand in grey beside the centimetres | Nothing is left out, and the main size stays easy to find |
+| "Bath towel" stands once for the seven rows that share the name | As in the catalogue |
+| The drawing of the sizes also has gold lines on the gym towel and a frame on the bathmats | As in the catalogue |
+| Face towels have their method line turned round: "Piece weight is calculated from GSM and size, to the nearest gram." | The catalogue gives their GSM and works out the weight. The usual line would not be true for them |
+| "Request a quotation" and "Request samples" also stand on the made-to-order page | It is where a buyer decides to write |
+| Only the towel pages have a way back ("Towels / Pool towels") | They are the only pages one level down |
+| "Request samples" links to `/enquiry/?for=samples` | The form then has samples already chosen |
+| Short headings and helper lines that section 7 does not give: "Sizes and weights", "The border, close up", "The five steps of an order", "Width × length in centimetres. The gold lines show where the borders sit.", "Type a size and a piece weight to see the GSM, or go the other way and find the piece weight.", "GSM is the piece weight in grams divided by the area in square metres, rounded to the nearest 5." | A heading or a tool needs a line. None of them adds a claim |
+| More files than in section 10: `Breadcrumb`, `ClosingBand`, `Text`, `gsm.ts`, `towel-facts.ts`, `towel-pages.ts` | Each keeps one matter in one place |
+
 ## Public repository
 
 - The owner chose on 27 December 2026 to keep the GitHub repository public. The brief expected a private one.

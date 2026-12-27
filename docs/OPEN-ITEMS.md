@@ -21,4 +21,4 @@ Facts that are missing or need the owner. Nothing here is on the public pages.
 
 ## Found while building
 
-12. **Face towels, for stage 2.** The catalogue lists them by GSM (400 to 625) and rounds the weights to whole grams. Worked backwards, 42 g on 26 × 26 cm gives 620 GSM, not 625. The line "GSM is calculated from piece weight and size" is not exactly true for these four rows, and the GSM check will show 620.
+12. **Face towels: solved.** The catalogue gives their GSM (400 to 625) and works out the weight, rounded to whole grams. The page now says it that way round. The GSM check gives 620 for 42 g on 26 × 26 cm, because it only knows the rounded weight.

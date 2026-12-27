@@ -1,0 +1,120 @@
+---
+// Fifteen sizes drawn at one scale, standing on one line, as in the printed catalogue.
+import { groups } from '../data/sizes-to-scale.json';
+import { unbroken } from '../lib/format';
+
+const SCALE = 1.4; // units of the drawing for each centimetre
+const GAP = 12;
+const GROUP_GAP = 30;
+const LETTER = 7.7; // about the width of one letter of the labels
+const FLOOR = 1 + 180 * SCALE;
+
+const name = ([width, length]: number[]) => `${width} × ${length}`;
+
+let x = 0.5;
+const drawn = groups.map((group, n) => {
+  if (n > 0) x += GROUP_GAP;
+  const start = x;
+  const towels = group.sizes.map((size, m) => {
+    if (m > 0) x += GAP;
+    const [width, height] = size.map((side) => side * SCALE) as [number, number];
+    const towel = { size, x, y: FLOOR - height, width, height };
+    // A small square is narrower than the size written below it.
+    x += Math.max(width, name(size).length * LETTER * 0.92);
+    return towel;
+  });
+  x = Math.max(x, start + group.name.length * LETTER * 0.92);
+  return { name: group.name, x: start, towels };
+});
+const width = Math.ceil(x + 0.5);
+const height = Math.ceil(FLOOR + 56);
+
+/** Where the drawing shows gold: a frame on the bathmats, two lines on every other towel but the small squares. */
+const gold = (group: string, { x, y, width, height }: (typeof drawn)[number]['towels'][number]) => {
+  const round = (value: number) => Math.round(value * 10) / 10;
+  if (group === 'Face towels') return undefined;
+  if (group === 'Bathmats') {
+    return `M${round(x + 6)} ${round(y + 6)}h${round(width - 12)}v${round(height - 12)}h${round(12 - width)}z`;
+  }
+  const inset = Math.max(6, height * 0.08);
+  return [y + inset, y + height - inset].map((line) => `M${round(x)} ${round(line)}h${round(width)}`).join('');
+};
+
+const spoken = [
+  'Fifteen towel sizes, drawn to the same scale, in centimetres.',
+  ...groups.map((group) => `${group.name}: ${group.sizes.map(name).join(', ')}.`),
+].join(' ');
+---
+
+<div class="frame" tabindex="0" role="region" aria-label="Main sizes, a drawing" data-scale>
+  <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={spoken}>
+    <path class="floor" d={`M0 ${FLOOR}H${width}`}></path>
+    {
+      drawn.map((group) => (
+        <g>
+          {group.towels.map((towel) => (
+            <>
+              <rect data-towel x={towel.x} y={towel.y} width={towel.width} height={towel.height} />
+              <path class="gold" d={gold(group.name, towel)} />
+              <text x={towel.x} y={FLOOR + 22}>
+                {unbroken(name(towel.size))}
+              </text>
+            </>
+          ))}
+          <text class="group" x={group.x} y={FLOOR + 46}>
+            {group.name}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  /* On narrow screens the drawing keeps its size and scrolls inside this frame, up to the edge of the window. */
+  .frame {
+    margin-inline: calc(-1 * var(--margin));
+    padding-inline: var(--margin);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .frame:focus-visible {
+    outline-offset: -3px;
+  }
+
+  svg {
+    display: block;
+    inline-size: 100%;
+    /* In rem, so that the labels grow with the visitor's letters. */
+    min-inline-size: 72rem;
+  }
+
+  rect {
+    fill: var(--white);
+    stroke: var(--navy);
+    stroke-width: 1.2;
+  }
+
+  .floor,
+  .gold {
+    fill: none;
+    stroke: var(--rule);
+  }
+
+  .gold {
+    stroke: var(--gold);
+    stroke-width: 1.2;
+  }
+
+  text {
+    fill: var(--navy);
+    font: 500 14.5px var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .group {
+    fill: var(--grey);
+    font-weight: 400;
+  }
+</style>
