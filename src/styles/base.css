@@ -9,6 +9,8 @@
 }
 
 html {
+  /* The short flash under a finger, in the catalogue's gold instead of the browser's blue. */
+  -webkit-tap-highlight-color: rgb(160 130 79 / 0.25);
   /* Leaves room for the header that stays at the top. */
   scroll-padding-block-start: calc(var(--header) + 24px);
   -webkit-text-size-adjust: 100%;
