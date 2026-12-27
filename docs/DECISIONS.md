@@ -75,6 +75,17 @@ The owner asked on 27 December 2026 for all stages in one go, by the designer's 
 | Numbers such as "325–710", hyphenated words and the parts of the address are never cut over two lines, and a check on every page keeps it so | Half a number is easy to misread |
 | The site was also tried in Firefox 153 and in Safari's engine (WebKitGTK 2.52), outside the project's own checks, which run in Chrome's | The brief asks for all of them. A real iPhone, a real Android phone and WhatsApp's own browser are still to be tried on the preview |
 
+## Stages 5 and 6, December 2026
+
+| Choice | Reason |
+|---|---|
+| The first preview is a private page on claude.ai | A Cloudflare preview needs the owner's account. This way the owner can try the site on a phone today. Its form offers WhatsApp and email only. The real preview address is part A of `docs/GO-LIVE.md` |
+| Two marks around every page tell Cloudflare to leave email addresses alone, and a check on every page keeps them there | Cloudflare otherwise replaces them by "[email protected]" and brings them back with a script. The law wants the company's address readable on every page |
+| The host runs the checks for types and numbers before it builds the site | A version with a wrong size or weight never goes online. The old one stays. The browser tests don't run there: they need a browser, and they ran before |
+| `docs/GO-LIVE.md` has more steps than section 15: a preview before anything touches the domain, a text copy of every record, a look at DNSSEC, an email test before the move as well as after it, and the ways back | Cloudflare's scan can miss the record that signs the company's email, a screenshot cuts long values off, and Namecheap doesn't put old records back by itself |
+| The keys are entered before the form is switched on | No buyer meets a send button that can't send |
+| The guide has the owner rename the branch to `main` | Everything saved on the published branch goes online. With a branch of its own, a change waits until the owner presses "Merge pull request" |
+
 ## Public repository
 
 - The owner chose on 27 December 2026 to keep the GitHub repository public. The brief expected a private one.

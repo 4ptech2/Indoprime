@@ -4,20 +4,17 @@ This is the website of Indoprime Global Exports Pvt. Ltd., made for www.ipgexpor
 
 | Stage | State |
 |---|---|
-| 1. The look: home page, header and footer | Built, waiting for the owner's opinion |
-| 2. The range: towel pages, borders, made to order | Not started |
-| 3. The enquiry form, importing, catalogue, about, privacy | Not started |
-| 4 to 6. Finish, preview, live | Not started |
-
-Until stage 3 is done, the menu leads to pages that do not exist yet.
+| 1 to 4. The look, the range, the enquiry form, all other pages, the finish | Built and checked |
+| 5. A preview address to try on a phone | Prepared. It needs the owner's Cloudflare account: `docs/GO-LIVE.md`, part A |
+| 6. Live at www.ipgexports.com | Prepared step by step: `docs/GO-LIVE.md`, parts B to E. First, the owner settles items 1 to 5 in `docs/OPEN-ITEMS.md` |
 
 ## The easy way
 
 You don't have to do any of the steps below yourself. Open this repository in Claude Code and write what you want in your own words. For example: "Change the first sentence on the home page to …" or "Here is the new catalogue. Replace the old one."
 
-To go on with the building work, write:
+To put the site online, write:
 
-> Read CLAUDE.md, docs/BRIEF.md, docs/DECISIONS.md and docs/OPEN-ITEMS.md, then continue with the next stage.
+> Read CLAUDE.md, docs/BRIEF.md, docs/DECISIONS.md, docs/OPEN-ITEMS.md and docs/GO-LIVE.md. Then go through GO-LIVE.md with me, one step at a time.
 
 ## Start the site on your own computer
 
@@ -36,14 +33,20 @@ To go on with the building work, write:
 
 4. Open http://localhost:4321 in your browser. The page follows every change you save. To stop, press Ctrl and C in the terminal.
 
+The form offers WhatsApp and email there. "Send enquiry" only works on the live site, because its keys are kept at Cloudflare.
+
 ## Change a text
 
 | What | File |
 |---|---|
 | The words on the home page | `src/pages/index.astro` |
+| The words on the other pages | The file with the page's name in `src/pages/`, for example `about.astro` or `privacy.astro` |
+| The words on the nine towel pages | `src/data/towel-pages.ts` |
 | Company name, company number, address, phone, email, contact | `src/data/company.json` |
+| The mailbox that receives the form | `ENQUIRY_TO` in `wrangler.jsonc` |
 | Sizes, GSM, weights and names of the towels | `src/data/products.json` |
 | Names of the borders and where they are used | `src/data/borders.json` |
+| The questions in the enquiry form | `src/components/EnquiryForm.astro` and `src/lib/enquiry.ts` |
 | The menu | `src/lib/menu.ts` |
 | Colours and type | `src/styles/tokens.css` |
 
@@ -83,7 +86,9 @@ Three things belong together. Always change all three:
 
 ## Publish
 
-This comes in stages 5 and 6. The steps will be in `docs/GO-LIVE.md`. Until then nothing in this folder is online.
+`docs/GO-LIVE.md` has every step, in the right order, with what you should see and what to do when something goes wrong. Until part A is done, nothing in this folder is online.
+
+Once the site is live, a change goes online when you press **Merge pull request** on GitHub. The checks run first. If one fails, the old version stays online.
 
 **Don't change the settings of the domain ipgexports.com on your own.** The company's email runs on the same domain and could stop working.
 
@@ -94,6 +99,9 @@ This comes in stages 5 and 6. The steps will be in `docs/GO-LIVE.md`. Until then
 | `docs/BRIEF.md` | The full brief. Section 2 holds the rules that come before everything else |
 | `docs/DECISIONS.md` | Choices made while building, with the reasons |
 | `docs/OPEN-ITEMS.md` | Facts that are missing, and questions for the owner |
+| `docs/GO-LIVE.md` | How the site goes online without stopping the company's email |
 | `src/` | The site itself: pages, parts, pictures, data |
 | `public/` | Files that go online as they are: icons, the catalogue PDF, the safety rules for the browser |
+| `worker/` | The small program that turns a sent form into an email. It stores and logs nothing a buyer writes |
+| `wrangler.jsonc` | The settings for Cloudflare. No secrets |
 | `tests/` | The checks |
