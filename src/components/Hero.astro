@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import wide from '../assets/images/hero-towels-navy.jpg';
 import phone from '../assets/images/hero-towels-navy-phone.jpg';
 
-const PHONES = '(max-width: 699.98px)';
+const PHONES = '(max-width: 43.74em)';
 const versions = [
   { src: phone, widths: [480, 780, 1111], media: PHONES },
   { src: wide, widths: [1000, 1440, 1920, 2400], media: undefined },
@@ -99,7 +99,7 @@ const last = await make(wide, [1440], 'jpg');
     inline-size: 100%;
   }
 
-  @media (min-width: 700px) {
+  @media (min-width: 43.75em) {
     picture {
       margin-block-start: -20.5vw;
     }

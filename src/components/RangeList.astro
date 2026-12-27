@@ -121,20 +121,20 @@ const lower = (name: string) => name[0]!.toLowerCase() + name.slice(1);
     display: none;
   }
 
-  @media (min-width: 700px) {
+  @media (min-width: 43.75em) {
     .range {
       grid-template-columns: repeat(3, 1fr);
       gap: 2.25rem 24px;
     }
   }
 
-  @media (max-width: 1099.98px) and (hover: hover) {
+  @media (max-width: 68.74em) and (hover: hover) {
     a:hover .name span {
       text-decoration-color: var(--gold);
     }
   }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 68.75em) {
     .range {
       --picture: calc((100% - 56px) * 5 / 12);
 
@@ -154,7 +154,7 @@ const lower = (name: string) => name[0]!.toLowerCase() + name.slice(1);
 
     a {
       display: grid;
-      grid-template-columns: minmax(max-content, 1fr) clamp(12rem, 15.7vw, 14.1rem) clamp(5.2rem, 7.6vw, 6.8rem);
+      grid-template-columns: minmax(max-content, 1fr) clamp(13.1rem, 15.7vw, 14.1rem) clamp(5.2rem, 7.6vw, 6.8rem);
       align-items: baseline;
       padding-block: 0.95rem;
       font-size: 1rem;

@@ -41,7 +41,7 @@
   --button-outline: var(--navy);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 68.75em) {
   :root {
     --header: 88px;
   }

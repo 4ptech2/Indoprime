@@ -50,6 +50,7 @@ const [street, city] = company.registeredOffice.display;
   dd {
     color: var(--strong);
     font-weight: 500;
+    overflow-wrap: anywhere;
   }
 
   dd a {
@@ -70,15 +71,15 @@ const [street, city] = company.registeredOffice.display;
     display: none;
   }
 
-  @media (min-width: 560px) {
+  @media (min-width: 35em) {
     dl > div {
       display: grid;
-      grid-template-columns: 170px minmax(0, 1fr);
+      grid-template-columns: 10.6rem minmax(0, 1fr);
       align-items: baseline;
     }
   }
 
-  @media (min-width: 1240px) {
+  @media (min-width: 77.5em) {
     .wide {
       display: inline;
     }

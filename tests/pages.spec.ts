@@ -181,17 +181,21 @@ for (const address of pages) {
       expect(links.filter((href) => !allowed.test(href))).toEqual([]);
     });
 
-    test('buttons and links are at least 44 px high on a phone', async ({ page }) => {
-      await page.setViewportSize(PHONE);
-      await page.goto(address);
-      const small = await page.locator('a[href], button, input:not([type=radio]), fieldset label').evaluateAll((all) =>
-        (all as HTMLElement[])
-          .filter((el) => el.checkVisibility() && !el.matches('.skip-link') && !el.closest('p')?.innerText.replace(el.innerText, '').trim())
-          .map((el) => [el.innerText || el.getAttribute('aria-label') || el.outerHTML.slice(0, 80), el.getBoundingClientRect().height] as const)
-          .filter(([, height]) => height < 43.5)
-          .map(([text, height]) => `${text}: ${height}`),
-      );
-      expect(small).toEqual([]);
-    });
+    for (const [name, viewport] of [['wide screen', WIDE], ['phone', PHONE]] as const) {
+      test(`buttons and links are at least 44 px high on a ${name}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(address);
+        const small = await page.locator('a[href], button, input:not([type=radio]), fieldset label').evaluateAll((all) =>
+          (all as HTMLElement[])
+            .filter((el) => el.checkVisibility() && !el.matches('.skip-link') && !el.closest('p')?.innerText.replace(el.innerText, '').trim())
+            // On a wide screen the weights stand on the picture, each as high as its towel (docs/DECISIONS.md).
+            .map((el) => ({ el, least: el.matches('label') && getComputedStyle(el).position === 'absolute' ? 36 : 43.5 }))
+            .map(({ el, least }) => ({ text: el.innerText || el.outerHTML.slice(0, 80), height: el.getBoundingClientRect().height, least }))
+            .filter(({ height, least }) => height < least)
+            .map(({ text, height }) => `${text}: ${height}`),
+        );
+        expect(small).toEqual([]);
+      });
+    }
   });
 }

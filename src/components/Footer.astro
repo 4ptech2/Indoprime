@@ -18,7 +18,7 @@ const [street, city] = company.registeredOffice.display;
       <address>
         <p class="name">{company.legalName}</p>
         <p>CIN {company.cin}</p>
-        <p>{street}<br />{city}</p>
+        <p>{street} {city}</p>
       </address>
       <address>
         <p>Contact for enquiries and complaints:<br />{company.contact.name}, {company.contact.role}</p>
@@ -53,6 +53,7 @@ const [street, city] = company.registeredOffice.display;
 
   address {
     font-style: normal;
+    overflow-wrap: anywhere;
   }
 
   address p + p {
@@ -85,7 +86,7 @@ const [street, city] = company.registeredOffice.display;
   }
 
   nav ul {
-    columns: 2;
+    columns: 2 7.5rem;
     column-gap: 2rem;
   }
 
@@ -101,7 +102,7 @@ const [street, city] = company.registeredOffice.display;
     padding-block: 1.25rem;
   }
 
-  @media (min-width: 700px) {
+  @media (min-width: 43.75em) {
     .columns {
       grid-template-columns: 1fr 1fr;
     }
@@ -115,7 +116,7 @@ const [street, city] = company.registeredOffice.display;
     }
   }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 68.75em) {
     .columns {
       grid-template-columns: 3fr 4fr 4fr;
       gap: 3rem;
@@ -124,10 +125,6 @@ const [street, city] = company.registeredOffice.display;
 
     nav {
       grid-row: auto;
-    }
-
-    a {
-      min-block-size: 32px;
     }
   }
 </style>

@@ -87,6 +87,11 @@ a {
   color: inherit;
 }
 
+/* An email address may break anywhere rather than run out of the page. */
+a[href^='mailto:'] {
+  overflow-wrap: anywhere;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -190,7 +195,8 @@ main:focus {
   white-space: nowrap;
 }
 
-.visually-hidden:not(:focus):not(:active) {
+/* For screen readers. A link shows itself when it has the focus. */
+.visually-hidden:not(a:focus) {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -200,7 +206,7 @@ main:focus {
   white-space: nowrap;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 51.25em) {
   .opening {
     grid-template-columns: 7fr 5fr;
     align-items: end;
@@ -208,7 +214,7 @@ main:focus {
   }
 }
 
-@media (max-width: 699.98px) {
+@media (max-width: 43.74em) {
   .buttons > .button {
     inline-size: 100%;
   }

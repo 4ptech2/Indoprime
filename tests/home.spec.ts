@@ -82,7 +82,10 @@ test.describe('the header', () => {
   test('"Skip to content" comes first', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await expect(skip).toBeFocused();
+    const ground = (el: Element) => getComputedStyle(el).backgroundColor;
+    expect(await skip.evaluate(ground)).not.toBe(await page.getByRole('banner').evaluate(ground));
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('main').getByRole('link', { name: 'Request a quotation' }).first()).toBeFocused();
@@ -118,6 +121,31 @@ test.describe('the weight picker', () => {
       }
     });
   }
+
+  test('touching a towel leaves the page where it is', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto('/');
+    // The picture stands low in the window, with the buttons that belong to it still out of sight.
+    const box = await page.locator('[data-picture]').evaluate((picture) => {
+      scrollBy({ top: picture.getBoundingClientRect().bottom - innerHeight, behavior: 'instant' });
+      const { left, top, width, height } = picture.getBoundingClientRect();
+      return { left, top, width, height, scrolled: scrollY };
+    });
+    const last = picker.towels.at(-1)!;
+    await page.touchscreen.tap(box.left + box.width / 2, box.top + box.height * last.y);
+    await expect(page.locator(`[data-picker] input[value="${last.id}"]`)).toBeChecked();
+    await expect(page.locator('[data-weight]')).toHaveText(/565–800/);
+    expect(await page.evaluate(() => scrollY)).toBe(box.scrolled);
+    await context.close();
+  });
+
+  test('marks the chosen towel in gold, also while the mouse is still on it', async ({ page }) => {
+    await page.goto('/');
+    const label = page.locator('[data-picker] fieldset label', { hasText: '600 g' });
+    await label.click();
+    await expect(label.locator('.weight')).toHaveCSS('text-decoration-color', 'rgb(160, 130, 79)');
+  });
 
   test('works with the arrow keys and announces the change politely', async ({ page }) => {
     await page.goto('/');
@@ -190,6 +218,92 @@ test.describe('the weight picker', () => {
   });
 });
 
+test.describe('nothing sticks out', () => {
+  /** How far the text of an element reaches past the inside of a box around it, in pixels. */
+  const sticksOut = (page: Page, inner: string, outer: string) =>
+    page.evaluate(([inner, outer]) => {
+      const found: string[] = [];
+      for (const box of document.querySelectorAll<HTMLElement>(outer!)) {
+        if (!box.checkVisibility()) continue;
+        const edge = box.getBoundingClientRect();
+        for (const element of box.querySelectorAll<HTMLElement>(inner!)) {
+          if (!element.checkVisibility() || getComputedStyle(element).clipPath !== 'none') continue;
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const text = range.getBoundingClientRect();
+          if (text.width && (text.right > edge.right - 2 || text.left < edge.left - 0.5)) {
+            found.push(`"${element.innerText}" ends at ${Math.round(text.right)}, its box at ${Math.round(edge.right)}`);
+          }
+        }
+      }
+      return found;
+    }, [inner, outer]);
+
+  for (const width of [320, 390, 768, 1100, 1440]) {
+    test(`from the weight picker at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      for (const towel of picker.towels) {
+        await page.locator('[data-picker] fieldset label', { hasText: towel.button }).click();
+        expect(await sticksOut(page, 'p, dt, dd', '[data-panel]')).toEqual([]);
+      }
+      if (width < 1100) {
+        expect(await sticksOut(page, 'span', '[data-picker] fieldset label')).toEqual([]);
+      } else {
+        // The labels stand on the picture, each level with its towel, with room between the weight and the border.
+        expect(await sticksOut(page, 'fieldset span', '[data-picker] .stage')).toEqual([]);
+        const levels = await page.locator('[data-picker] fieldset label').evaluateAll((labels) => {
+          const picture = document.querySelector('[data-picture]')!.getBoundingClientRect();
+          return labels.map((label) => {
+            const { top, height } = label.querySelector('.weight')!.getBoundingClientRect();
+            return { at: (top + height / 2 - picture.top) / picture.height, height };
+          });
+        });
+        for (const [n, { at, height }] of levels.entries()) {
+          expect(at).toBeCloseTo(picker.towels[n]!.y, 2);
+          expect(height).toBeLessThan(30); // one line
+        }
+        const gaps = await page.locator('[data-picker] fieldset label').evaluateAll((labels) =>
+          labels.map((label) => {
+            const [weight, border] = [...label.querySelectorAll('span')].map((span) => span.getBoundingClientRect());
+            return border!.left - weight!.right;
+          }),
+        );
+        expect(Math.min(...gaps)).toBeGreaterThan(10);
+      }
+    });
+  }
+
+  test('from the header at 320 px, with towels in the list', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/');
+    for (const towel of picker.towels.slice(0, 2)) {
+      await page.locator('[data-picker] fieldset label', { hasText: towel.button }).click();
+      await panel(page).getByRole('button', { name: /^Add to enquiry/ }).click();
+    }
+    const parts = await page.getByRole('banner').locator('a, button').evaluateAll((all) =>
+      (all as HTMLElement[]).filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect()).map(({ left, right }) => [left, right]),
+    );
+    expect(parts).toHaveLength(3); // the logo, "Enquiry (2)" and "Menu"
+    for (let n = 1; n < parts.length; n++) expect(parts[n]![0]! - parts[n - 1]![1]!).toBeGreaterThan(10);
+    expect(parts.at(-1)![1]).toBeLessThanOrEqual(300);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+});
+
+test.describe('on a tablet', () => {
+  test('the quotation button stands beside the menu', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: 'Request a quotation' })).toBeVisible();
+    await expect(header.getByRole('button', { name: 'Menu' })).toBeVisible();
+    await panel(page).getByRole('button', { name: /^Add to enquiry/ }).click();
+    await expect(header.getByRole('link', { name: 'Your enquiry (1)' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Enquiry (1)', exact: true })).toBeHidden();
+  });
+});
+
 test.describe('the range list', () => {
   const entries = (page: Page) => page.locator('[data-range] a');
 
@@ -222,6 +336,28 @@ test.describe('the range list', () => {
     await expect(shown).toHaveCount(1);
   });
 
+  for (const width of [1100, 1440]) {
+    test(`keeps each row on one line, with room between the columns, at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const rows = await page.locator('[data-range] a').evaluateAll((all) =>
+        all.map((row) =>
+          ['.name', '.sizes', '.weight'].map((part) => {
+            const range = document.createRange();
+            range.selectNodeContents(row.querySelector(part)!);
+            const { left, right, height } = range.getBoundingClientRect();
+            return { left, right, height };
+          }),
+        ),
+      );
+      for (const [name, sizes, weight] of rows) {
+        expect(sizes!.left - name!.right).toBeGreaterThan(10);
+        expect(weight!.left - sizes!.right).toBeGreaterThan(10);
+        expect(sizes!.height).toBeLessThan(30);
+      }
+    });
+  }
+
   test('shows nine pictures in two columns on a phone', async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto('/');
@@ -245,6 +381,29 @@ test.describe('the border band', () => {
     expect(edges[0]![0]).toBe(0);
     for (let n = 1; n < edges.length; n++) expect(Math.abs(edges[n]![0]! - edges[n - 1]![1]!)).toBeLessThan(0.6);
   });
+
+  for (const viewport of [WIDE, PHONE]) {
+    test(`shows a border completely when the keyboard reaches it (${viewport.width} px)`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await page.locator('[data-range] a').last().focus();
+      for (const direction of ['Tab', 'Shift+Tab']) {
+        for (let n = 0; n < borders.length; n++) {
+          if (direction === 'Tab' || n > 0) await page.keyboard.press(direction);
+          const cut = await page.locator('[data-band] ul').evaluate(async (list) => {
+            // Wait until the row has come to rest.
+            for (let before = -1, still = 0; still < 5; still = list.scrollLeft === before ? still + 1 : 0) {
+              before = list.scrollLeft;
+              await new Promise(requestAnimationFrame);
+            }
+            const { left, right } = document.activeElement!.getBoundingClientRect();
+            return left < -1 || right > innerWidth + 1 ? document.activeElement!.textContent : '';
+          });
+          expect(cut).toBe('');
+        }
+      }
+    });
+  }
 
   test('moves with its two buttons and stops at each end', async ({ page }) => {
     await page.goto('/');
@@ -284,8 +443,22 @@ test.describe('without JavaScript', () => {
     const table = page.getByRole('table');
     await expect(table.getByRole('row')).toHaveCount(9);
     expect(await text(page, 'table tbody tr:nth-child(6)')).toBe('72 × 145 cm 480 500 g Diamond');
+    const width = (selector: string) => page.locator(selector).evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(await width('[data-picture]')).toBe(await width('table'));
     await page.setViewportSize(PHONE);
+    const lines = await page.locator('td.strong').evaluateAll((all) =>
+      all.map((td) => {
+        const range = document.createRange();
+        range.selectNodeContents(td);
+        return range.getClientRects().length;
+      }),
+    );
+    expect(lines).toEqual(picker.towels.map(() => 1)); // "565–800 g" too
     await page.getByRole('link', { name: 'Menu' }).click();
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Made to order' })).toBeInViewport();
+    for (const narrow of [320, 360]) {
+      await page.setViewportSize({ width: narrow, height: 700 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(narrow);
+    }
   });
 });

@@ -52,6 +52,17 @@ import Pic from './Pic.astro';
     list.scrollTo({ left: (now + direction * fitting) * width, behavior: calm ? 'instant' : 'smooth' });
   };
 
+  // The snapping can leave a border that the keyboard has just reached partly out of the window.
+  list.addEventListener('focusin', ({ target }) =>
+    requestAnimationFrame(() => {
+      const link = target as HTMLElement;
+      const { left, right } = link.getBoundingClientRect();
+      if (link.matches(':focus-visible') && (left < -1 || right > list.clientWidth + 1)) {
+        list.scrollTo({ left: list.scrollLeft + left, behavior: 'instant' });
+      }
+    }),
+  );
+
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
   list.addEventListener('scroll', showEnds, { passive: true });
@@ -138,7 +149,7 @@ import Pic from './Pic.astro';
     }
   }
 
-  @media (min-width: 700px) {
+  @media (min-width: 43.75em) {
     ul {
       /* On a very wide screen all nine fill the window. */
       --one: max(clamp(250px, 27vw, 420px), 100vw / 9);
