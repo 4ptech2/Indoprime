@@ -2,6 +2,7 @@
 import { DETAILS, ERRORS, problems, type Detail, type Enquiry, type Needed, type Want } from '../lib/enquiry';
 import { chosen, clear, label, onChange, remove, setQuantity, spoken } from '../lib/enquiry-list';
 import { emailLink, enquiryText, rows, whatsappEnquiryLink } from '../lib/enquiry-text';
+import { pieces } from '../lib/format';
 import { spamCheck } from './spam-check';
 
 const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]')!;
@@ -56,11 +57,21 @@ function choose(want: unknown) {
 
 const list = part('towels');
 
+/** The line of a towel for the page, with its numbers and hyphenated words in one piece, as Text.astro does it. */
+const whole = (text: string) =>
+  pieces(text).map((piece, n) => {
+    if (n % 2 === 0) return piece;
+    const span = document.createElement('span');
+    span.className = 'nowrap';
+    span.textContent = piece;
+    return span;
+  });
+
 function towelRow(id: string) {
   const row = part<HTMLTemplateElement>('towel').content.firstElementChild!.cloneNode(true) as HTMLElement;
   const [name, size, ...rest] = label(id).split(', ');
-  part('name', row).textContent = `${name}, ${size},`;
-  part('rest', row).textContent = rest.join(', ');
+  part('name', row).append(...whole(`${name}, ${size},`));
+  part('rest', row).append(...whole(rest.join(', ')));
   for (const which of row.querySelectorAll('[data-which]')) which.textContent = `, ${label(id)}`;
   row.dataset.id = id;
   row.querySelector('input')!.addEventListener('input', ({ target }) => setQuantity(id, (target as HTMLInputElement).value));
@@ -198,7 +209,7 @@ function showSent(enquiry: Enquiry) {
       const row = document.createElement('div');
       const [term, text] = [document.createElement('dt'), document.createElement('dd')];
       term.textContent = name;
-      text.textContent = value;
+      text.append(...(name === 'Towels' ? whole(value) : [value]));
       row.append(term, text);
       return row;
     }),

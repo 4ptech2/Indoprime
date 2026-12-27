@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { grams, gsm, megabytes, size, unbroken } from '../src/lib/format';
+import { grams, gsm, megabytes, pieces, size, unbroken } from '../src/lib/format';
 
 const NBSP = '\u00a0';
 const plain = (text: string) => text.replaceAll(NBSP, ' ');
@@ -28,6 +28,11 @@ describe('sizes and weights in the brief’s notation', () => {
     expect(unbroken('Plot No. 15/5, Sector 11, Koparkhairane, Maharashtra 400709, India')).toBe(
       `Plot${NBSP}No.${NBSP}15/5, Sector${NBSP}11, Koparkhairane, Maharashtra${NBSP}400709, India`,
     );
+  });
+
+  test('every second piece of a text is a range or a hyphenated word that must stay on one line', () => {
+    expect(pieces('505–620 g, yarn-dyed stripe')).toEqual(['', '505–620', `${NBSP}g, `, 'yarn-dyed', ' stripe']);
+    expect(pieces('500 g, stripe')).toEqual([`500${NBSP}g, stripe`]);
   });
 
   test('a file size is given in whole megabytes', () => {

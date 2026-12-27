@@ -1,12 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import catalogue from '../src/data/products.json' with { type: 'json' };
 import { ERRORS } from '../src/lib/enquiry';
 import { DOWN, type Email } from './support/stand-ins';
-import { PHONE, plain } from './support/site';
+import { cutAnywhere, PHONE, plain } from './support/site';
 
 const NOT_SENT = 'Your enquiry was not sent. Nothing is lost: send the same text by WhatsApp or email.';
 const POOL = 'Pool towel, 90 × 180 cm, 430 GSM, 700 g, bold stripe';
 const KEY = 'indoprime-enquiry-v1';
+const EVERY_TOWEL = catalogue.types.flatMap((type) => type.items.map((item) => item.id));
 
 const form = (page: Page) => page.locator('[data-enquiry-form]');
 const sendButton = (page: Page) => form(page).getByRole('button', { name: /^Send/ });
@@ -78,6 +80,13 @@ test.describe('the enquiry list', () => {
     await expect(page.getByText('No towels chosen yet. Add them from any towel page, or just describe what you need.')).toBeVisible();
     await expect(page.locator('[data-add-towels]')).toBeFocused();
     await expect(page.getByRole('banner').getByRole('link', { name: 'Request a quotation' })).toBeVisible();
+  });
+
+  test('no number or hyphenated word of a chosen towel is cut over two lines', async ({ page }) => {
+    await withTowels(page, EVERY_TOWEL);
+    await page.goto('/enquiry/');
+    await expect(page.locator('[data-towels] > li')).toHaveCount(EVERY_TOWEL.length);
+    expect(await cutAnywhere(page)).toEqual([]);
   });
 
   test('works without an error when the browser blocks storage', async ({ page }) => {
@@ -191,6 +200,17 @@ test.describe('the form', () => {
 
     await fillIn(page);
     await expect(summary).toBeHidden();
+  });
+
+  test('the summary after sending keeps the numbers of every towel in one piece', async ({ page }) => {
+    await withTowels(page, EVERY_TOWEL);
+    await withKey(page);
+    await page.goto('/enquiry/');
+    await fillIn(page, { email: `summary-${Date.now()}@example.com` });
+    await page.locator('[data-towels] > li').first().getByLabel('Quantity').fill('5,000');
+    await sendButton(page).click();
+    await expect(page.locator('[data-sent] dd').nth(1)).toContainText('fine-line crepe border: 5,000');
+    expect(await cutAnywhere(page)).toEqual([]);
   });
 
   test('sends the enquiry, says so, shows what was sent and empties the list', async ({ page }) => {

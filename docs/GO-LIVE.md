@@ -272,6 +272,7 @@ On a phone, open https://www.ipgexports.com/enquiry/, choose a towel, and send t
 - **Changing something.** Tell Claude Code what you want. It makes a pull request with a preview address. Look at it. Then press **Ready for review**, if you see that button, and **Merge pull request**. The new version is online a few minutes later.
 - **The preview address** from part A stays. It always shows the same as the live site, and search engines can't list it.
 - **Every six months.** Check the duty lines on the Importing page and the company details.
+- **Ideas for later** are in [BRIEF.md](BRIEF.md), section 17: short guides for buyers, photographs of real towels, an Arabic version.
 
 ---
 

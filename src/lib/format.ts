@@ -6,6 +6,9 @@ type Pair = readonly number[];
 export const unbroken = (text: string) =>
   text.replace(/ (?=×)|(?<=×) |(?<=\d) (?=(?:cm|in|g|GSM|MB|days)\b)|(?<=\b(?:Plot|Plot No\.|Sector|Maharashtra)) (?=No\.|\d)/g, '\u00a0');
 
+/** Cuts a text up so that every second piece has to stay on one line: "45–60", which could break after the dash, or "yarn-dyed". */
+export const pieces = (text: string) => unbroken(text).split(/(\d+–\d+|\p{L}+(?:-\p{L}+)+)/u);
+
 const range = ([low, high]: Pair) => (low === high ? `${low}` : `${low}–${high}`);
 
 export const size = ([width, length]: Pair) => unbroken(`${width} × ${length} cm`);

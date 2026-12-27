@@ -4,6 +4,8 @@ Facts that are missing or need the owner. Nothing here is on the public pages.
 
 ## Before launch (docs/BRIEF.md, section 16)
 
+The preview address needs none of these: [GO-LIVE.md](GO-LIVE.md), part A, can start now.
+
 1. Compare the company number (CIN) with the certificate of incorporation.
 2. Are the five checks on the About page what really happens on each order?
 3. Read and approve the Importing page.

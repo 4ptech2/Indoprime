@@ -45,3 +45,31 @@ export async function seeEverything(page: Page) {
     scrollTo({ top: 0, behavior: 'instant' });
   });
 }
+
+/** Runs in the page: which numbers, parts of the address and hyphenated words are cut over two lines? */
+function cutInTwo() {
+  const whole = /\p{L}+(?:-\p{L}+)+|\d+–\d+|\d+(?:\.\d+)? (?:GSM|g|cm|in|days|MB)\b|Plot No\. [\d/]+|Sector \d+|Maharashtra \d+|\+91 [\d ]+/gu;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const cut: string[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement!.checkVisibility()) continue;
+    for (const { 0: text, index } of node.data.matchAll(whole)) {
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + text.length);
+      if (new Set([...range.getClientRects()].filter(({ width }) => width > 0.5).map(({ top }) => Math.round(top))).size > 1) cut.push(text);
+    }
+  }
+  return cut;
+}
+
+/** The same at seven widths, from a computer to a small phone. */
+export async function cutAnywhere(page: Page) {
+  const cut = new Set<string>();
+  for (const width of [1440, 1280, 1024, 820, 412, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const text of await page.evaluate(cutInTwo)) cut.add(`${text} at ${width} px`);
+  }
+  return [...cut];
+}

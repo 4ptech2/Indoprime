@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { NOWHERE, pages, PHONE, plain, seeEverything, siteMap, WIDE } from './support/site';
+import { cutAnywhere, NOWHERE, pages, PHONE, plain, seeEverything, siteMap, WIDE } from './support/site';
 
 const details = [
   'Indoprime Global Exports Pvt. Ltd.',
@@ -29,24 +29,6 @@ async function sharpness() {
       };
     }),
   );
-}
-
-/** Runs in the page: which numbers, parts of the address and hyphenated words are cut over two lines? */
-function cutInTwo() {
-  const whole = /\p{L}+(?:-\p{L}+)+|\d+–\d+|\d+(?:\.\d+)? (?:GSM|g|cm|in|days|MB)\b|Plot No\. [\d/]+|Sector \d+|Maharashtra \d+|\+91 [\d ]+/gu;
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const cut: string[] = [];
-  while (walker.nextNode()) {
-    const node = walker.currentNode as Text;
-    if (!node.parentElement!.checkVisibility()) continue;
-    for (const { 0: text, index } of node.data.matchAll(whole)) {
-      const range = document.createRange();
-      range.setStart(node, index);
-      range.setEnd(node, index + text.length);
-      if (new Set([...range.getClientRects()].filter(({ width }) => width > 0.5).map(({ top }) => Math.round(top))).size > 1) cut.push(text);
-    }
-  }
-  return cut;
 }
 
 test('every page is one of the pages in the site map', () => {
@@ -147,12 +129,7 @@ for (const address of [...pages, NOWHERE]) {
 
     test('no number, part of the address or hyphenated word is cut over two lines', async ({ page }) => {
       await page.goto(address);
-      const cut = new Set<string>();
-      for (const width of [1440, 1280, 1024, 820, 412, 390, 360]) {
-        await page.setViewportSize({ width, height: 900 });
-        for (const text of await page.evaluate(cutInTwo)) cut.add(`${text} at ${width} px`);
-      }
-      expect([...cut]).toEqual([]);
+      expect(await cutAnywhere(page)).toEqual([]);
     });
 
     test('asks no other website for anything, sets no cookie and breaks no safety rule', async ({ page, context }) => {

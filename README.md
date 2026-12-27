@@ -88,7 +88,7 @@ Three things belong together. Always change all three:
 
 `docs/GO-LIVE.md` has every step, in the right order, with what you should see and what to do when something goes wrong. Until part A is done, nothing in this folder is online.
 
-Once the site is live, a change goes online when you press **Merge pull request** on GitHub. The checks run first. If one fails, the old version stays online.
+Once the site is live, a change goes online when you press **Merge pull request** on GitHub. Cloudflare first checks the types and the numbers. If something is wrong there, the old version stays online.
 
 **Don't change the settings of the domain ipgexports.com on your own.** The company's email runs on the same domain and could stop working.
 
