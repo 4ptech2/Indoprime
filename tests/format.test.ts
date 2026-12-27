@@ -24,6 +24,12 @@ describe('sizes and weights in the brief’s notation', () => {
     expect(unbroken('a good towel')).toBe('a good towel');
   });
 
+  test('an address wraps between its parts, never inside one', () => {
+    expect(unbroken('Plot No. 15/5, Sector 11, Koparkhairane, Maharashtra 400709, India')).toBe(
+      `Plot${NBSP}No.${NBSP}15/5, Sector${NBSP}11, Koparkhairane, Maharashtra${NBSP}400709, India`,
+    );
+  });
+
   test('a file size is given in whole megabytes', () => {
     expect(plain(megabytes(3_094_555))).toBe('3 MB');
   });

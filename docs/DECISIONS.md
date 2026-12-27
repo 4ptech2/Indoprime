@@ -65,6 +65,16 @@ The owner asked on 27 December 2026 for all stages in one go, by the designer's 
 | Short texts that section 7 does not give: "Choose a page to see it larger." on the catalogue page, and the names of the parts in the Importing table | A heading or a tool needs a line |
 | More files than in section 10: `EnquiryForm`, `Facts`, `Field`, `enquiry.ts`, `enquiry-text.ts`, `spam-check.ts`, and a small test server with stand-ins for the spam check and the email service | Each keeps one matter in one place. The tests send real enquiries through the real handler without reaching anybody's mailbox |
 
+## Stage 4, December 2026
+
+| Choice | Reason |
+|---|---|
+| Every page can be printed: dark letters on white, tables as tables, no buttons, the company details at the end | Buyers pass a specification on, on paper or as a PDF. The brief doesn't ask for it. It costs a few lines of CSS |
+| The rule that hides an address from search engines sits in `public/_headers`: every address is hidden, except www.ipgexports.com | The preview can't be found by accident, and nobody has to remember to open the site on launch day |
+| The not-found page has to pass the same checks as every other page | A buyer with a mistyped address sees it first |
+| Numbers such as "325–710", hyphenated words and the parts of the address are never cut over two lines, and a check on every page keeps it so | Half a number is easy to misread |
+| The site was also tried in Firefox 153 and in Safari's engine (WebKitGTK 2.52), outside the project's own checks, which run in Chrome's | The brief asks for all of them. A real iPhone, a real Android phone and WhatsApp's own browser are still to be tried on the preview |
+
 ## Public repository
 
 - The owner chose on 27 December 2026 to keep the GitHub repository public. The brief expected a private one.

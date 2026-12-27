@@ -45,7 +45,7 @@ const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
                 </th>
                 <td>{unbroken(type.sizes_cm)}</td>
                 <td>{unbroken(type.sizes_in)}</td>
-                <td>{type.gsm}</td>
+                <td class="gsm">{type.gsm}</td>
                 <td class="weight">{unbroken(type.weight)}</td>
               </tr>
             ))
@@ -148,6 +148,11 @@ const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
     text-decoration: underline 1px var(--rule);
     text-underline-offset: 6px;
     transition: text-decoration-color 0.15s;
+  }
+
+  .gsm,
+  .weight {
+    white-space: nowrap;
   }
 
   .weight {

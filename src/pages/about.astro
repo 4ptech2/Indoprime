@@ -5,6 +5,7 @@ import Facts from '../components/Facts.astro';
 import Pic from '../components/Pic.astro';
 import company from '../data/company.json';
 import Base from '../layouts/Base.astro';
+import { unbroken } from '../lib/format';
 import { whatsappLink } from '../lib/whatsapp';
 
 const { contact, phone, ownerToConfirm } = company;
@@ -29,7 +30,7 @@ const register = [
   { name: 'Legal name', value: company.registeredName },
   { name: 'CIN', value: company.cin },
   { name: 'Registered on', value: registered },
-  { name: 'Registered office', value: company.registeredOffice.display.join(' ') },
+  { name: 'Registered office', value: unbroken(company.registeredOffice.display.join(' ')) },
   { name: 'GSTIN', value: ownerToConfirm.gstin },
   { name: 'Export code (IEC)', value: ownerToConfirm.iec },
 ].filter((row): row is { name: string; value: string } => Boolean(row.value));

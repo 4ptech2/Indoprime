@@ -2,9 +2,9 @@
 
 type Pair = readonly number[];
 
-/** Keeps each size, and each number with its unit, on one line: "70 × 140 cm". */
+/** Keeps each size, each number with its unit, and each part of the address on one line: "70 × 140 cm", "Sector 11". */
 export const unbroken = (text: string) =>
-  text.replace(/ (?=×)|(?<=×) |(?<=\d) (?=(?:cm|in|g|GSM|MB|days)\b)/g, '\u00a0');
+  text.replace(/ (?=×)|(?<=×) |(?<=\d) (?=(?:cm|in|g|GSM|MB|days)\b)|(?<=\b(?:Plot|Plot No\.|Sector|Maharashtra)) (?=No\.|\d)/g, '\u00a0');
 
 const range = ([low, high]: Pair) => (low === high ? `${low}` : `${low}–${high}`);
 

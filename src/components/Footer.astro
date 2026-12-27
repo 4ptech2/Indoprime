@@ -1,8 +1,7 @@
 ---
 import company from '../data/company.json';
+import { unbroken } from '../lib/format';
 import { menu } from '../lib/menu';
-
-const [street, city] = company.registeredOffice.display;
 ---
 
 <footer class="on-navy">
@@ -18,7 +17,7 @@ const [street, city] = company.registeredOffice.display;
       <address>
         <p class="name">{company.legalName}</p>
         <p>CIN {company.cin}</p>
-        <p>{street} {city}</p>
+        <p>{unbroken(company.registeredOffice.display.join(' '))}</p>
       </address>
       <address>
         <p>Contact for enquiries and complaints:<br />{company.contact.name}, {company.contact.role}</p>

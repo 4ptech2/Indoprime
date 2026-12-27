@@ -1,8 +1,9 @@
 ---
 // Indian company law asks for these on the home page (docs/BRIEF.md, section 2.1).
 import company from '../data/company.json';
+import { unbroken } from '../lib/format';
 
-const [street, city] = company.registeredOffice.display;
+const [street, city] = company.registeredOffice.display.map(unbroken);
 ---
 
 <dl>

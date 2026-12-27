@@ -222,6 +222,7 @@ const closeUp = type.detail_heading === 'Finish' ? 'The finish' : used.length > 
   }
 
   .note a {
+    display: inline-block; /* moves to the next line whole */
     font-weight: 500;
     text-decoration: underline 2px var(--gold);
     text-underline-offset: 5px;
@@ -304,6 +305,7 @@ const closeUp = type.detail_heading === 'Finish' ? 'The finish' : used.length > 
   .related .weight {
     color: var(--grey);
     font-size: var(--size-label);
+    white-space: nowrap;
   }
 
   @media (hover: hover) {
