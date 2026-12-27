@@ -43,6 +43,22 @@ The owner asked on 27 December 2026 for all stages in one go, by the designer's 
 | Short headings and helper lines that section 7 does not give: "Sizes and weights", "The border, close up", "The five steps of an order", "Width × length in centimetres. The gold lines show where the borders sit.", "Type a size and a piece weight to see the GSM, or go the other way and find the piece weight.", "GSM is the piece weight in grams divided by the area in square metres, rounded to the nearest 5." | A heading or a tool needs a line. None of them adds a claim |
 | More files than in section 10: `Breadcrumb`, `ClosingBand`, `Text`, `gsm.ts`, `towel-facts.ts`, `towel-pages.ts` | Each keeps one matter in one place |
 
+## Stage 3, December 2026
+
+| Choice | Reason |
+|---|---|
+| The page and the handler from Appendix A share one file of rules, `src/lib/enquiry.ts`: which fields are needed, how long a text may be, and what the fields are called | A buyer never passes the check on the page and then fails the one behind it |
+| The handler no longer has a "Quantity" detail | The form has no such field. Every towel has its own quantity |
+| What a buyer types is kept in the browser tab until it is sent or the tab is closed | They can go and look at a towel and come back. The privacy page says so |
+| Cloudflare's spam check loads when somebody first touches the form, and shows itself only if a visitor has to tick a box | Most visitors never see it. Tried with Cloudflare's test keys, under the strict headers |
+| "Send by WhatsApp" and "Send by email" check the form first, like the send button | Otherwise an enquiry could arrive without a name or an address to answer |
+| The two links carry a shorter text when the enquiry is very long, 1,900 characters by email and 4,000 by WhatsApp. The page then says so and offers "Copy the whole text" | Mail programs on Windows refuse longer links. The message is cut first, then the towels |
+| After a failed try "Send enquiry" stays, below WhatsApp and email | A second try often works |
+| "Request samples" chooses samples once. A reload keeps what the visitor chose afterwards | The form should not overrule the buyer |
+| Texts that section 7 does not give: "Towels", "See all towels", "Add more towels", "Please check these fields:", "Your text is long, so these two carry a shorter one.", "Copy the whole text", "One more step: tick the box above.", "This form needs JavaScript. Please write to us by WhatsApp, phone or email instead.", and "Write to us directly" beside the form | The form needs them. None adds a claim |
+| The country suggestions are a plain list in `src/data/countries.json` | They help with typing. Any other text is accepted too |
+| More files than in section 10: `EnquiryForm`, `Field`, `enquiry.ts`, `enquiry-text.ts`, `spam-check.ts`, and a small test server with stand-ins for the spam check and the email service | Each keeps one matter in one place. The tests send real enquiries through the real handler without reaching anybody's mailbox |
+
 ## Public repository
 
 - The owner chose on 27 December 2026 to keep the GitHub repository public. The brief expected a private one.

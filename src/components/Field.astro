@@ -1,0 +1,50 @@
+---
+// One field of the enquiry form: its name, a hint, the field itself, and room for what is wrong.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'name' | 'list'> {
+  name: string;
+  label: string;
+  hint?: string;
+  /** Has to be filled in. The others say "(optional)". */
+  needed?: boolean;
+  /** A list to choose from, or suggestions while typing. */
+  options?: string[];
+  suggestions?: string[];
+  /** Room for several lines. */
+  rows?: number;
+}
+
+const { name, label, hint, needed = false, options, suggestions, rows, ...rest } = Astro.props;
+const described = [hint && `${name}-hint`, needed && `${name}-error`].filter(Boolean).join(' ') || undefined;
+const common = { id: name, name, 'aria-describedby': described, 'aria-required': needed ? ('true' as const) : undefined };
+---
+
+<div class="field">
+  <label for={name}>{label}{!needed && <span class="optional">&nbsp;(optional)</span>}</label>
+  {hint && <p class="hint" id={`${name}-hint`}>{hint}</p>}
+  {
+    options ? (
+      <select {...common}>
+        <option value="">Choose</option>
+        {options.map((option) => (
+          <option>{option}</option>
+        ))}
+      </select>
+    ) : rows ? (
+      <textarea {...common} rows={rows} maxlength={rest.maxlength} />
+    ) : (
+      <input {...rest} {...common} list={suggestions && `${name}-list`} />
+    )
+  }
+  {
+    suggestions && (
+      <datalist id={`${name}-list`}>
+        {suggestions.map((suggestion) => (
+          <option value={suggestion} />
+        ))}
+      </datalist>
+    )
+  }
+  {needed && <p class="wrong" id={`${name}-error`} hidden />}
+</div>

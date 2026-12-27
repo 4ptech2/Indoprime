@@ -55,6 +55,14 @@ export function remove(id: string) {
   save(chosen().filter((choice) => choice.id !== id));
 }
 
+/** Keeps what the buyer typed as the quantity, in the buyer's own words: "5,000" or "2 cartons". */
+export function setQuantity(id: string, quantity: string) {
+  save(chosen().map((choice) => (choice.id === id ? { id, quantity } : choice)));
+}
+
+/** Empties the list once the enquiry has been sent. */
+export const clear = () => save([]);
+
 const tell = () => listeners.forEach((listener) => listener());
 
 /** Calls the listener after every change. Returns a function that stops it. */

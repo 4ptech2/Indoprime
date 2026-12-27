@@ -178,7 +178,7 @@ for (const address of pages) {
         expect(file.headers()['content-type']).toBe('application/pdf');
       }
       for (const href of links.filter((link) => link.startsWith('#'))) await expect(page.locator(href)).toHaveCount(1);
-      const allowed = /^(\/|#|mailto:laveena\.belani@ipgexports\.com$|tel:\+919833385579$|https:\/\/wa\.me\/919833385579\?text=)/;
+      const allowed = /^(\/|#|mailto:laveena\.belani@ipgexports\.com($|\?subject=Bath%20linen%20enquiry&body=)|tel:\+919833385579$|https:\/\/wa\.me\/919833385579\?text=)/;
       expect(links.filter((href) => !allowed.test(href))).toEqual([]);
     });
 
@@ -186,9 +186,10 @@ for (const address of pages) {
       test(`buttons and links are at least 44 px high on a ${name}`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.goto(address);
-        const small = await page.locator('a[href], button, input:not([type=radio]), fieldset label').evaluateAll((all) =>
+        const small = await page.locator('a[href], button, input:not([type=radio]), select, textarea, summary, fieldset label').evaluateAll((all) =>
           (all as HTMLElement[])
-            .filter((el) => el.checkVisibility() && !el.matches('.skip-link') && !el.closest('p')?.innerText.replace(el.innerText, '').trim())
+            // Not the field that only bots see, and not a link inside a sentence.
+            .filter((el) => el.checkVisibility() && !el.matches('.skip-link, .visually-hidden *') && !el.closest('p')?.innerText.replace(el.innerText, '').trim())
             // On a wide screen the weights stand on the picture, each as high as its towel (docs/DECISIONS.md).
             .map((el) => ({ el, least: el.matches('label') && getComputedStyle(el).position === 'absolute' ? 36 : 43.5 }))
             .map(({ el, least }) => ({ text: el.innerText || el.outerHTML.slice(0, 80), height: el.getBoundingClientRect().height, least }))

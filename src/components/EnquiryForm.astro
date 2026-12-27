@@ -1,0 +1,362 @@
+---
+// The enquiry form (docs/BRIEF.md, section 8.7). Its text can always go out by WhatsApp or email too,
+// so a buyer is never stuck. While the keys are not set, those two are the only way.
+import countries from '../data/countries.json';
+import { DETAILS, LIMITS } from '../lib/enquiry';
+import { whatsappLink } from '../lib/whatsapp';
+import { contact } from '../data/company.json';
+import Field from './Field.astro';
+
+const wants = [
+  { value: 'quotation', name: 'A quotation' },
+  { value: 'samples', name: 'Samples at cost' },
+  { value: 'both', name: 'Both' },
+];
+const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<div>
+  <noscript>
+    <p class="lead">This form needs JavaScript. Please write to us by WhatsApp, phone or email instead.</p>
+  </noscript>
+
+  <form novalidate data-enquiry-form data-needs-script data-site-key={siteKey}>
+    <div class="summary" data-summary hidden>
+      <p>Please check these fields:</p>
+      <ul role="list"></ul>
+    </div>
+
+    <fieldset>
+      <legend class="title">What would you like?</legend>
+      <div class="segments">
+        {
+          wants.map(({ value, name }, n) => (
+            <label>
+              <input class="visually-hidden" type="radio" name="wants" value={value} checked={n === 0} />
+              <span>{name}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div>
+      <h2 class="title">Towels</h2>
+      <p data-no-towels>No towels chosen yet. Add them from any towel page, or just describe what you need.</p>
+      <ul class="towels" role="list" data-towels hidden></ul>
+      <template data-towel>
+        <li>
+          <p><strong data-name></strong> <span data-rest></span></p>
+          <label>
+            Quantity<span class="visually-hidden" data-which></span>
+            <input class="box" type="text" autocomplete="off" maxlength={LIMITS.quantity} />
+          </label>
+          <button type="button" class="link">Remove<span class="visually-hidden" data-which></span></button>
+        </li>
+      </template>
+      <a class="link" href="/towels/" data-add-towels>See all towels</a>
+    </div>
+
+    <div class="big">
+      <Field
+        name="message"
+        label="What do you need?"
+        hint="Sizes, weights, quantities, when you need them"
+        needed
+        rows={5}
+        maxlength={LIMITS.message}
+      />
+    </div>
+
+    <div class="pair">
+      <Field name="name" label="Name" autocomplete="name" needed maxlength={LIMITS.name} />
+      <Field name="company" label="Company" autocomplete="organization" needed maxlength={LIMITS.company} />
+      <Field name="email" label="Email" type="email" autocomplete="email" needed maxlength={LIMITS.email} />
+      <Field name="country" label="Country" autocomplete="country-name" needed suggestions={countries} maxlength={LIMITS.country} />
+      <Field name="phone" label={DETAILS.phone} type="tel" autocomplete="tel" maxlength={LIMITS.detail} />
+    </div>
+
+    <details>
+      <summary>More details <span class="optional">(optional)</span></summary>
+      <div class="pair">
+        <Field name="colour" label={DETAILS.colour} autocomplete="off" maxlength={LIMITS.detail} />
+        <Field name="branding" label={DETAILS.branding} hint="Send your logo by email." autocomplete="off" maxlength={LIMITS.detail} />
+        <Field name="packing" label={DETAILS.packing} autocomplete="off" maxlength={LIMITS.detail} />
+        <Field name="port" label={DETAILS.port} autocomplete="off" maxlength={LIMITS.detail} />
+        <Field name="delivery" label={DETAILS.delivery} autocomplete="off" maxlength={LIMITS.detail} />
+        <Field name="currency" label={DETAILS.currency} options={['US dollar', 'Pound sterling', 'Euro', 'UAE dirham', 'Other']} />
+        <Field name="terms" label={DETAILS.terms} options={['FOB', 'CIF', 'Not sure']} />
+      </div>
+    </details>
+
+    {/* Only bots fill this in. */}
+    <div class="visually-hidden" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <div class="send">
+      <div data-spam-check></div>
+      <p data-asking role="status"></p>
+      <p class="not-sent" tabindex="-1" data-not-sent hidden>
+        Your enquiry was not sent. Nothing is lost: send the same text by WhatsApp or email.
+      </p>
+      <div data-ways>
+        <p class="buttons">
+          <a class="button" href={whatsappLink([])} data-by-whatsapp>Send by WhatsApp</a>
+          <a class="button second" href={`mailto:${contact.email}`} data-by-email>Send by email</a>
+        </p>
+        <p class="long" data-shortened hidden>
+          Your text is long, so these two carry a shorter one.
+          <button type="button" class="link" data-copy>Copy the whole text</button>
+          <span role="status" data-copied></span>
+        </p>
+      </div>
+      <button class="button" data-send hidden>Send enquiry</button>
+      <p class="privacy">We use your details to answer this enquiry. Read our <a href="/privacy/">privacy page</a>.</p>
+    </div>
+  </form>
+
+  <div class="sent" data-sent hidden>
+    <h2 tabindex="-1"></h2>
+    <dl></dl>
+  </div>
+</div>
+
+<script>
+  import '../scripts/enquiry-form';
+</script>
+
+<style>
+  form {
+    display: grid;
+    gap: 2.75rem;
+  }
+
+  form > * {
+    min-inline-size: 0;
+  }
+
+  .title,
+  .big :global(label),
+  summary {
+    color: var(--navy);
+    font: 400 1.6rem / 1.25 var(--display);
+    letter-spacing: -0.01em;
+  }
+
+  .title {
+    margin-block-end: 0.75rem;
+  }
+
+  .segments {
+    max-inline-size: 34rem;
+  }
+
+  /* The chosen towels */
+  .towels {
+    margin-block-end: 0.75rem;
+    border-block-start: 1px solid var(--navy);
+  }
+
+  .towels li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem 1.25rem;
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .towels p {
+    grid-column: 1 / -1;
+    line-height: 1.45;
+  }
+
+  .towels strong {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .towels label {
+    color: var(--navy);
+    font-size: var(--size-label);
+    font-weight: 600;
+  }
+
+  .towels .link {
+    min-block-size: 50px;
+  }
+
+  .big :global(.hint) {
+    margin-block-start: 0.15rem;
+  }
+
+  .pair {
+    display: grid;
+    gap: 1.25rem 2rem;
+  }
+
+  /* More details, closed at first */
+  details {
+    border-block: 1px solid var(--rule);
+  }
+
+  summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.9rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    margin-inline-start: auto;
+    line-height: 1;
+  }
+
+  [open] > summary::after {
+    content: '\2212';
+  }
+
+  .optional {
+    color: var(--grey);
+    font: 400 var(--size-label) / 1.6 var(--text);
+    letter-spacing: 0;
+  }
+
+  details .pair {
+    padding-block: 0.5rem 2rem;
+  }
+
+  /* What is still missing */
+  .summary {
+    padding: 1.1rem 1.25rem 0.6rem;
+    border: 2px solid var(--error);
+    background: var(--white);
+  }
+
+  .summary p {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .summary :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--error);
+  }
+
+  /* Sending */
+  .send {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+  }
+
+  .send > * {
+    max-inline-size: 100%;
+  }
+
+  [data-spam-check]:empty,
+  [data-asking]:empty {
+    display: none;
+  }
+
+  .not-sent {
+    padding: 1.1rem 1.25rem;
+    border: 2px solid var(--error);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .long:not([hidden]) {
+    margin-block-start: 1rem;
+    color: var(--grey);
+  }
+
+  [data-send] {
+    min-inline-size: 13rem;
+  }
+
+  [data-send][aria-disabled] {
+    cursor: progress;
+  }
+
+  .privacy {
+    color: var(--grey);
+    font-size: var(--size-label);
+  }
+
+  /* After sending */
+  .sent h2 {
+    font-size: 2rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .sent h2:focus,
+  .not-sent:focus {
+    outline: none;
+  }
+
+  .sent dl {
+    margin-block-start: 1.75rem;
+    border-block-start: 1px solid var(--navy);
+  }
+
+  .sent :global(dl > div) {
+    display: grid;
+    gap: 0 1.5rem;
+    padding-block: 0.8rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .sent :global(dt) {
+    color: var(--grey);
+    font-size: var(--size-label);
+    line-height: 1.7;
+  }
+
+  .sent :global(dd) {
+    color: var(--navy);
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 43.74em) {
+    [data-ways],
+    [data-send] {
+      inline-size: 100%;
+    }
+  }
+
+  @media (min-width: 35em) {
+    .sent :global(dl > div) {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+
+    .towels li {
+      grid-template-columns: minmax(0, 1fr) 9rem auto;
+    }
+
+    .towels p {
+      grid-column: auto;
+      align-self: center;
+    }
+  }
+
+  @media (min-width: 43.75em) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

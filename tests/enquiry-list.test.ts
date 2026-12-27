@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { add, chosen, clean, onChange, remove, spoken } from '../src/lib/enquiry-list';
+import { add, chosen, clean, clear, onChange, remove, setQuantity, spoken } from '../src/lib/enquiry-list';
 import { blockStorage, FakeStorage, useStorage } from './support/storage';
 
 const KEY = 'indoprime-enquiry-v1';
@@ -39,6 +39,28 @@ describe('the enquiry list', () => {
 
   test('does not add a towel that is not in the catalogue', () => {
     add('bath-90x200-1200');
+    expect(chosen()).toEqual([]);
+  });
+
+  test('keeps the quantity a buyer types, and leaves the other towels alone', () => {
+    add(POOL);
+    add(DIAMOND);
+    setQuantity(DIAMOND, '5,000');
+    expect(chosen()).toEqual([
+      { id: POOL, quantity: '' },
+      { id: DIAMOND, quantity: '5,000' },
+    ]);
+  });
+
+  test('does not add a towel by giving it a quantity', () => {
+    setQuantity(DIAMOND, '5,000');
+    expect(chosen()).toEqual([]);
+  });
+
+  test('is empty again after the enquiry was sent', () => {
+    add(POOL);
+    add(DIAMOND);
+    clear();
     expect(chosen()).toEqual([]);
   });
 
