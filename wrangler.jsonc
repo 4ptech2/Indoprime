@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "indoprime-website",
+  // Stage 3 adds "main", "vars" and the asset binding for the enquiry form (docs/BRIEF.md, Appendix A).
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

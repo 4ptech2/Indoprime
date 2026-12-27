@@ -1,0 +1,65 @@
+[
+ {
+  "id": "rib",
+  "name": "Rib",
+  "description": "One band of upright ribs between two twisted cords.",
+  "used_on": "Bath, hand and salon towels",
+  "image": "borders/rib.jpg"
+ },
+ {
+  "id": "cross",
+  "name": "Cross",
+  "description": "One band of finer ribs between two raised lines.",
+  "used_on": "Hand towels",
+  "image": "borders/cross.jpg"
+ },
+ {
+  "id": "three-line",
+  "name": "Three-line",
+  "description": "Three narrow twill tapes with terry between them.",
+  "used_on": "Bath, hand and coloured towels",
+  "image": "borders/three-line.jpg"
+ },
+ {
+  "id": "four-line",
+  "name": "Four-line",
+  "description": "Four narrow herringbone tapes with terry between them.",
+  "used_on": "Bath sheets",
+  "image": "borders/four-line.jpg"
+ },
+ {
+  "id": "herringbone",
+  "name": "Herringbone",
+  "description": "One flat band in a fine herringbone weave.",
+  "used_on": "Bath towels",
+  "image": "borders/herringbone.jpg"
+ },
+ {
+  "id": "diamond",
+  "name": "Diamond",
+  "description": "One band of small diamonds between two smooth edges.",
+  "used_on": "Bath towels",
+  "image": "borders/diamond.jpg"
+ },
+ {
+  "id": "greek-key-crepe",
+  "name": "Greek key crepe",
+  "description": "One flat crepe band with a low Greek key pattern.",
+  "used_on": "Hand towels",
+  "image": "borders/greek-key-crepe.jpg"
+ },
+ {
+  "id": "fine-line-crepe",
+  "name": "Fine-line crepe",
+  "description": "Three slim twisted cords with terry between them.",
+  "used_on": "Bath towels",
+  "image": "borders/fine-line-crepe.jpg"
+ },
+ {
+  "id": "borderless",
+  "name": "Borderless",
+  "description": "No band: terry from end to end, with a flat hem.",
+  "used_on": "Bath and face towels",
+  "image": "borders/borderless.jpg"
+ }
+]

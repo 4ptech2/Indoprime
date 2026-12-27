@@ -1,0 +1,90 @@
+{
+ "note": "Draw every rectangle at the same scale, in this order. Sizes in centimetres, width then length.",
+ "groups": [
+  {
+   "name": "Face towels",
+   "sizes": [
+    [
+     26,
+     26
+    ],
+    [
+     28,
+     28
+    ],
+    [
+     30,
+     30
+    ],
+    [
+     31,
+     31
+    ]
+   ]
+  },
+  {
+   "name": "Hand towels",
+   "sizes": [
+    [
+     33,
+     50
+    ],
+    [
+     40,
+     60
+    ],
+    [
+     43,
+     69
+    ],
+    [
+     50,
+     100
+    ]
+   ]
+  },
+  {
+   "name": "Gym towel",
+   "sizes": [
+    [
+     34,
+     90
+    ]
+   ]
+  },
+  {
+   "name": "Bathmats",
+   "sizes": [
+    [
+     50,
+     70
+    ],
+    [
+     51,
+     76
+    ]
+   ]
+  },
+  {
+   "name": "Bath towels, bath sheet, pool towels",
+   "sizes": [
+    [
+     65,
+     130
+    ],
+    [
+     70,
+     140
+    ],
+    [
+     75,
+     150
+    ],
+    [
+     90,
+     180
+    ]
+   ]
+  }
+ ]
+}

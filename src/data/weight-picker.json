@@ -1,0 +1,55 @@
+{
+ "image": "images/bath-towels-by-weight.jpg",
+ "note": "x and y are fractions of the picture's width and height. They mark the right-hand edge of each towel at the height of its fold. Listed from the top of the stack to the bottom.",
+ "default": "bath-72x145-500",
+ "towels": [
+  {
+   "id": "bath-70x140-320",
+   "button": "320 g",
+   "x": 0.6377,
+   "y": 0.2618
+  },
+  {
+   "id": "bath-70x140-350",
+   "button": "350 g",
+   "x": 0.639,
+   "y": 0.3394
+  },
+  {
+   "id": "bath-70x140-400",
+   "button": "400 g",
+   "x": 0.6364,
+   "y": 0.4202
+  },
+  {
+   "id": "bath-70x140-425",
+   "button": "425 g",
+   "x": 0.636,
+   "y": 0.5071
+  },
+  {
+   "id": "bath-70x140-450",
+   "button": "450 g",
+   "x": 0.6344,
+   "y": 0.597
+  },
+  {
+   "id": "bath-72x145-500",
+   "button": "500 g",
+   "x": 0.6351,
+   "y": 0.6931
+  },
+  {
+   "id": "bath-70x140-600",
+   "button": "600 g",
+   "x": 0.6372,
+   "y": 0.7956
+  },
+  {
+   "id": "sheet-90x180-565-800",
+   "button": "Bath sheet",
+   "x": 0.6724,
+   "y": 0.9034
+  }
+ ]
+}

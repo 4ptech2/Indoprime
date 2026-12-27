@@ -1,0 +1,21 @@
+# Installed and generated
+node_modules/
+dist/
+.astro/
+.wrangler/
+.vitest/
+test-results/
+playwright-report/
+
+# Secrets are typed straight into Cloudflare, never saved here
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Internal papers never belong in this repository (docs/BRIEF.md, section 2.2)
+*[Bb]usiness*[Gg]uide*
+*.docx
+*.xlsx
+
+.DS_Store

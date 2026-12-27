@@ -1,0 +1,41 @@
+{
+ "legalName": "Indoprime Global Exports Pvt. Ltd.",
+ "registeredName": "INDOPRIME GLOBAL EXPORTS PRIVATE LIMITED",
+ "cin": "U46909MH2025PTC450223",
+ "registeredOn": "2025-06-10",
+ "registeredOffice": {
+  "display": [
+   "23, Progressive Ambience, Plot No. 15/5, Sector 11,",
+   "Koparkhairane, Navi Mumbai, Maharashtra 400709, India"
+  ],
+  "street": "23, Progressive Ambience, Plot No. 15/5, Sector 11, Koparkhairane",
+  "locality": "Navi Mumbai",
+  "region": "Maharashtra",
+  "postalCode": "400709",
+  "country": "IN"
+ },
+ "contact": {
+  "name": "Laveena Belani",
+  "role": "Member of the Board of Directors",
+  "email": "laveena.belani@ipgexports.com"
+ },
+ "phone": {
+  "display": "+91 98333 85579",
+  "e164": "+919833385579"
+ },
+ "whatsapp": {
+  "number": "919833385579",
+  "defaultText": "Bath linen enquiry"
+ },
+ "site": "https://www.ipgexports.com",
+ "customsCode": "HS 6302.60 for cotton terry towels.",
+ "origin": "Made in India.",
+ "ownerToConfirm": {
+  "gstin": null,
+  "iec": null,
+  "exportCouncilMembership": null,
+  "replyPromise": null,
+  "minimumOrder": null,
+  "linkedin": null
+ }
+}
