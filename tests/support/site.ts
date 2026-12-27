@@ -23,6 +23,9 @@ export const pages: string[] = existsSync('dist')
       .map((file) => `/${file.replaceAll('\\', '/').replace(/index\.html$/, '')}`)
   : [];
 
+/** An address that doesn't exist. It shows the not-found page, which has to be as good as the others. */
+export const NOWHERE = '/no-such-page/';
+
 export const PHONE = { width: 390, height: 844 };
 export const WIDE = { width: 1440, height: 900 };
 

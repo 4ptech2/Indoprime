@@ -218,6 +218,18 @@ test.describe('the table rows and the enquiry list', () => {
     await expect(row.getByRole('button', { name: /^Remove/ })).toBeVisible();
   });
 
+  test('"Add to enquiry" works with the keyboard alone, and keeps the focus', async ({ page }) => {
+    await page.goto('/towels/gym-towels/');
+    const button = page.getByRole('table').getByRole('button');
+    for (let n = 0; n < 40 && !(await button.evaluate((el) => el === document.activeElement)); n++) await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('banner')).toContainText('Your enquiry (1)');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('banner')).not.toContainText('Your enquiry');
+    await expect(button).toBeFocused();
+  });
+
   test('a row stays as high as it was when it turns', async ({ page }) => {
     for (const viewport of [WIDE, PHONE]) {
       await page.setViewportSize(viewport);

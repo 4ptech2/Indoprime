@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { pages, PHONE, WIDE } from './support/site';
+import { NOWHERE, pages, PHONE, WIDE } from './support/site';
 
 // A visitor can set the browser to letters twice as large. This starts the browser that way.
 test.use({ launchOptions: { args: ['--blink-settings=defaultFontSize=32'] } });
 
-for (const address of pages) {
+for (const address of [...pages, NOWHERE]) {
   for (const viewport of [WIDE, PHONE]) {
     test(`${address} still fits at ${viewport.width} px with the text twice as large`, async ({ page }) => {
       await page.setViewportSize(viewport);

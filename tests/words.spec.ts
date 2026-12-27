@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import catalogue from '../src/data/products.json' with { type: 'json' };
-import { pages, plain } from './support/site';
+import { NOWHERE, pages, plain } from './support/site';
 
 // docs/BRIEF.md, section 14, check 2
 const banned = [
@@ -12,7 +12,7 @@ const rows = catalogue.types.flatMap((type) => type.items);
 
 test('there is at least one page to check', () => expect(pages).toContain('/'));
 
-for (const address of pages) {
+for (const address of [...pages, NOWHERE]) {
   test(`${address} says only what the brief allows`, async ({ page, request }) => {
     const html = (await (await request.get(address)).text()).toLowerCase();
     // Links to an address and hidden texts count too, so this looks at the whole file.

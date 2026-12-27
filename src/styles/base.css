@@ -347,3 +347,62 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* On paper: dark letters on white, and nothing to press. */
+@media print {
+  :root {
+    --section: 8mm;
+  }
+
+  .on-navy {
+    --strong: var(--navy);
+    --plain: var(--ink);
+    --label: var(--grey);
+    --line: var(--rule);
+    --underline: var(--gold);
+  }
+
+  body,
+  .on-navy,
+  .white,
+  .tint {
+    background: none !important;
+  }
+
+  .header {
+    position: static !important;
+  }
+
+  /* The white logo turns black. */
+  img[src*='logo-white'] {
+    filter: brightness(0);
+  }
+
+  nav:not([aria-label='Breadcrumb']),
+  button,
+  .button,
+  .hero picture,
+  [data-enquiry],
+  :is(th, td)[data-needs-script] {
+    display: none !important;
+  }
+
+  /* Small navy marks, such as the chosen weight, keep their colours. */
+  label:has(:checked),
+  .ours {
+    print-color-adjust: exact;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  tr,
+  li,
+  img,
+  address,
+  [data-gsm-check] {
+    break-inside: avoid;
+  }
+}

@@ -210,7 +210,8 @@ const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
     }
   }
 
-  @media (min-width: 62em) {
+  /* Paper gets the table too: it says more than the pictures. */
+  @media (min-width: 62em), print {
     table {
       display: table;
     }

@@ -97,7 +97,7 @@ const bare = (cm: number[]) => size(cm).replace(/\scm$/, '');
   }
 
   /* Blocks: size and weight on the first line, GSM and border on the second, then the button. */
-  @media (max-width: 61.99em) {
+  @media screen and (max-width: 61.99em) {
     table,
     tbody {
       display: block;
@@ -166,7 +166,7 @@ const bare = (cm: number[]) => size(cm).replace(/\scm$/, '');
   }
 
   /* On the narrowest phones, or with very large letters, the inches get a line of their own. */
-  @media (max-width: 21.99em) {
+  @media screen and (max-width: 21.99em) {
     tbody tr {
       display: flex;
       flex-wrap: wrap;
@@ -194,7 +194,7 @@ const bare = (cm: number[]) => size(cm).replace(/\scm$/, '');
   }
 
   /* Two blocks side by side on a tablet. */
-  @media (min-width: 43.75em) and (max-width: 61.99em) {
+  @media screen and (min-width: 43.75em) and (max-width: 61.99em) {
     tbody {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -207,7 +207,8 @@ const bare = (cm: number[]) => size(cm).replace(/\scm$/, '');
     }
   }
 
-  @media (min-width: 62em) {
+  /* The table itself, also on paper. */
+  @media (min-width: 62em), print {
     .unit {
       display: none;
     }

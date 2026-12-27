@@ -117,4 +117,11 @@ const spoken = [
     fill: var(--grey);
     font-weight: 400;
   }
+
+  /* Paper doesn't scroll. */
+  @media print {
+    svg {
+      min-inline-size: 0;
+    }
+  }
 </style>

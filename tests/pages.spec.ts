@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { pages, PHONE, plain, seeEverything, siteMap, WIDE } from './support/site';
+import { NOWHERE, pages, PHONE, plain, seeEverything, siteMap, WIDE } from './support/site';
 
 const details = [
   'Indoprime Global Exports Pvt. Ltd.',
@@ -52,7 +52,26 @@ test('titles and descriptions are short, and each is used once', async ({ page }
   }
 });
 
-for (const address of pages) {
+test('a link to a spot on a page leads to that spot', async ({ request }) => {
+  const html = new Map<string, string>();
+  for (const address of pages) html.set(address, await (await request.get(address)).text());
+  // "…catalogue.pdf#page=3" opens the PDF at a page, which only its reader can check.
+  const spots = new Set([...html.values()].flatMap((page) => [...page.matchAll(/href="(\/[^"#]*\/)#([^"]+)"/g)].map(([, address, id]) => `${address}#${id}`)));
+  expect(spots.size).toBeGreaterThan(9);
+  const missing = [...spots].filter((spot) => {
+    const [address, id] = spot.split('#');
+    return !html.get(address!)?.includes(` id="${id}"`);
+  });
+  expect(missing).toEqual([]);
+});
+
+test('the catalogue is the PDF from the kit, at its address', async ({ request }) => {
+  const file = await (await request.get('/catalogue/indoprime-bath-linen-catalogue.pdf')).body();
+  expect(file.subarray(0, 5).toString()).toBe('%PDF-');
+  expect(file.length).toBe(3_094_555);
+});
+
+for (const address of [...pages, NOWHERE]) {
   test.describe(address, () => {
     test('has the six company details as text in the footer', async ({ page }) => {
       await page.goto(address);
@@ -68,7 +87,7 @@ for (const address of pages) {
       await expect(page.locator('h1')).toHaveCount(1);
       const levels = await page.locator('h1, h2, h3, h4').evaluateAll((all) => all.map((h) => Number(h.tagName[1])));
       levels.forEach((level, n) => expect(level - (levels[n - 1] ?? 0)).toBeLessThanOrEqual(1));
-      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://www.ipgexports.com${address}`);
+      if (address !== NOWHERE) await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://www.ipgexports.com${address}`);
       const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
       expect(picture).toBe('https://www.ipgexports.com/share-image.jpg');
       expect((await request.get('/share-image.jpg')).ok()).toBe(true);
@@ -102,7 +121,8 @@ for (const address of pages) {
       const outside: string[] = [];
       const errors: string[] = [];
       page.on('request', (r) => new URL(r.url()).host !== 'localhost:4321' && outside.push(r.url()));
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      // The browser notes that a page that doesn't exist answers with 404, as it should.
+      page.on('console', (m) => m.type() === 'error' && !(address === NOWHERE && m.text().includes('404')) && errors.push(m.text()));
       page.on('pageerror', (e) => errors.push(e.message));
       const answer = await page.goto(address);
       expect(answer!.headers()['content-security-policy']).toContain("default-src 'self'");
@@ -121,6 +141,93 @@ for (const address of pages) {
       );
       expect(wrong).toEqual([]);
       await expect(page.locator('body')).toContainText('Pictures are illustrative.');
+    });
+
+    test('pictures come small and only when needed, and two fonts come first', async ({ page }) => {
+      await page.goto(address);
+      const photos = await page.locator('main img').evaluateAll((all) =>
+        (all as HTMLImageElement[]).map((img) => ({
+          kinds: [...(img.closest('picture')?.querySelectorAll('source') ?? [])].map((source) => source.type),
+          last: img.getAttribute('src')!.split('.').pop(),
+          loading: img.loading,
+          first: img.fetchPriority === 'high',
+        })),
+      );
+      for (const photo of photos) {
+        expect(photo.kinds).toEqual(expect.arrayContaining(['image/avif', 'image/webp']));
+        expect(photo).toMatchObject({ last: 'jpg', loading: photo.first ? 'eager' : 'lazy' });
+      }
+      expect(photos.filter(({ first }) => first).length).toBeLessThan(2);
+      await expect(page.locator('link[rel=preload]')).toHaveCount(2);
+      await expect(page.locator('link[rel=preload][as=font]')).toHaveCount(2);
+    });
+
+    test('the keyboard focus can always be seen, forwards and backwards', async ({ page }) => {
+      await page.goto(address);
+      const look = () =>
+        page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          if (!el || el === document.body) return null;
+          // The small round button is hidden, so its label carries the frame.
+          const marked = el.matches('input[type=radio]') ? el.closest('label')! : el;
+          const { outlineStyle, outlineWidth } = getComputedStyle(marked);
+          const box = marked.getBoundingClientRect();
+          const header = document.querySelector('header')!;
+          const top = header.contains(el) || el.matches('.skip-link') ? 0 : header.getBoundingClientRect().bottom;
+          return {
+            name: (el.innerText || el.getAttribute('aria-label') || el.outerHTML).slice(0, 60),
+            framed: outlineStyle !== 'none' && parseFloat(outlineWidth) >= 2,
+            seen: box.bottom > top + 8 && box.top < innerHeight - 8 && box.right > 8 && box.left < innerWidth - 8,
+          };
+        });
+      const wrong = new Set<string>();
+      for (const key of ['Tab', 'Shift+Tab']) {
+        for (let n = 0; n < 150; n++) {
+          await page.keyboard.press(key);
+          let focus = await look();
+          if (!focus) break;
+          // The border band glides to its place.
+          for (let wait = 0; wait < 10 && focus && !focus.seen; wait++) {
+            await page.waitForTimeout(100);
+            focus = await look();
+          }
+          if (!focus?.framed || !focus.seen) wrong.add(`${key}: ${JSON.stringify(focus)}`);
+        }
+      }
+      expect([...wrong]).toEqual([]);
+    });
+
+    test('is readable on paper, with no buttons', async ({ page }) => {
+      await page.emulateMedia({ media: 'print' });
+      await page.setViewportSize({ width: 703, height: 1000 }); // A4, less its margins
+      await page.goto(address);
+      const buttons = page.locator('header nav, footer nav, button, .button').filter({ visible: true });
+      expect(await buttons.allInnerTexts()).toEqual([]);
+      const pale = await page.evaluate(() => {
+        const light = (colour: string) => {
+          const [r, g, b] = colour.match(/[\d.]+/g)!.map((part) => Number(part) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const out: string[] = [];
+        while (walker.nextNode()) {
+          const text = walker.currentNode.textContent!.trim();
+          const el = walker.currentNode.parentElement!;
+          if (!text || !el.checkVisibility()) continue;
+          const { color, printColorAdjust } = getComputedStyle(el);
+          // Small marks keep their navy ground on paper. Everything else stands on white.
+          if (printColorAdjust !== 'exact' && 1.05 / (light(color) + 0.05) < 4.5) out.push(`${text.slice(0, 40)} (${color})`);
+        }
+        return out;
+      });
+      // Gold is only for large figures.
+      expect(pale.filter((text) => !text.includes('rgb(160, 130, 79)'))).toEqual([]);
+      // A table stays a table, and nothing sticks out of the paper. The border band shows its first borders.
+      for (const table of await page.locator('main table').all()) expect(await table.evaluate((el) => getComputedStyle(el).display)).toMatch(address === '/importing/' ? /block|grid|table/ : 'table');
+      const cut = await page.locator('main *:not([data-band] *):visible').evaluateAll((all) =>
+        all.filter((el) => !el.matches('.visually-hidden, .visually-hidden *') && el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.outerHTML.slice(0, 60)),
+      );
+      expect(cut).toEqual([]);
     });
 
     for (const [name, viewport] of [['wide', WIDE], ['phone', PHONE]] as const) {
