@@ -1,4 +1,7 @@
 ---
+import { trail } from '../lib/structured-data';
+import StructuredData from './StructuredData.astro';
+
 interface Props {
   /** The pages above this one, from the top down. */
   above: { name: string; href: string }[];
@@ -21,6 +24,7 @@ const { above, name } = Astro.props;
     <li aria-current="page">{name}</li>
   </ol>
 </nav>
+<StructuredData things={[trail([...above, { name, href: Astro.url.pathname }])]} />
 
 <style>
   ol {

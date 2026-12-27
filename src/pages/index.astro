@@ -5,11 +5,13 @@ import CompanyDetails from '../components/CompanyDetails.astro';
 import Hero from '../components/Hero.astro';
 import Pic from '../components/Pic.astro';
 import RangeList from '../components/RangeList.astro';
+import StructuredData from '../components/StructuredData.astro';
 import WeightPicker from '../components/WeightPicker.astro';
 import { types } from '../data/products.json';
 import Base from '../layouts/Base.astro';
 import { pdf } from '../lib/catalogue-pdf';
 import { unbroken } from '../lib/format';
+import { organisation, website } from '../lib/structured-data';
 import { whatsappLink } from '../lib/whatsapp';
 
 const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
@@ -20,6 +22,7 @@ const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
   title="Hotel towels and bath linen from India | Indoprime"
   description="Hotel, pool, gym and salon towels from Indian mills for importers and hotel suppliers. Every size, GSM and weight listed. Samples sent at cost."
 >
+  <StructuredData things={[organisation, website]} />
   <Hero />
 
   <dl class="facts wrap">

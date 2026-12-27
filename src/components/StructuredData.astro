@@ -1,0 +1,13 @@
+---
+import type { Thing } from '../lib/structured-data';
+
+interface Props {
+  things: Thing[];
+}
+
+const { things } = Astro.props;
+// A "<" in the data must never end the script early.
+const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': things }).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={data} />
