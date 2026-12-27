@@ -1,0 +1,35 @@
+---
+interface Props {
+  /** The towel's id in products.json. */
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="enquiry" data-enquiry={id} data-needs-script>
+  <button type="button" class="button" data-add>Add to enquiry</button>
+  <p data-added hidden>
+    In your enquiry. <button type="button" class="link" data-remove>Remove</button>
+  </p>
+</div>
+
+<style>
+  .button {
+    inline-size: 100%;
+  }
+
+  /* As high as the button it replaces, so nothing moves. */
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.75rem;
+    min-block-size: 50px;
+    color: var(--strong);
+  }
+
+  .link {
+    padding: 0;
+  }
+</style>

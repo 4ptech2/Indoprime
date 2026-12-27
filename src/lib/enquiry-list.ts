@@ -1,6 +1,6 @@
 /** The towels a buyer has chosen. They stay in the buyer's own browser until the enquiry is sent. */
-import { types } from '../data/products.json';
 import { grams, size } from './format';
+import { towels } from './range';
 
 const KEY = 'indoprime-enquiry-v1';
 const LIMIT = 40;
@@ -9,8 +9,6 @@ export interface Choice {
   id: string;
   quantity: string;
 }
-
-const towels = new Map(types.flatMap((type) => type.items.map((item) => [item.id, item] as const)));
 
 /** Set only when the browser won't save. The list then lasts as long as the open page. */
 let unsaved: Choice[] | null = null;

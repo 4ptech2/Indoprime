@@ -1,0 +1,44 @@
+import { existsSync, readdirSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import catalogue from '../../src/data/products.json' with { type: 'json' };
+
+/** Every address in the site map (docs/BRIEF.md, section 5). */
+export const siteMap = [
+  '/',
+  '/towels/',
+  ...catalogue.types.map((type) => `/towels/${type.slug}/`),
+  '/borders/',
+  '/made-to-order/',
+  '/importing/',
+  '/catalogue/',
+  '/about/',
+  '/enquiry/',
+  '/privacy/',
+];
+
+/** The pages that have been built so far, read from the finished site. */
+export const pages: string[] = existsSync('dist')
+  ? readdirSync('dist', { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('index.html'))
+      .map((file) => `/${file.replaceAll('\\', '/').replace(/index\.html$/, '')}`)
+  : [];
+
+export const PHONE = { width: 390, height: 844 };
+export const WIDE = { width: 1440, height: 900 };
+
+/** Text as a reader sees it: one kind of space, no line breaks. */
+export const plain = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** Scrolls through the page so that every picture gets the chance to load. */
+export async function seeEverything(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) {
+      scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((done) => setTimeout(done, 60));
+    }
+    // Pictures further along the border band only load when somebody scrolls there.
+    const shown = [...document.images].filter((img) => img.offsetParent && img.getBoundingClientRect().left < innerWidth);
+    await Promise.all(shown.map((img) => img.decode().catch(() => undefined)));
+    scrollTo({ top: 0, behavior: 'instant' });
+  });
+}

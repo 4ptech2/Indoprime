@@ -1,0 +1,239 @@
+---
+import logoNavy from '../assets/logo/logo-navy.svg?url';
+import logoWhite from '../assets/logo/logo-white.svg?url';
+import company from '../data/company.json';
+import { menu } from '../lib/menu';
+import { whatsappLink } from '../lib/whatsapp';
+
+interface Props {
+  /** The home page opens on navy, so the header is navy there. */
+  home: boolean;
+}
+
+const { home } = Astro.props;
+const here = Astro.url.pathname;
+---
+
+<header class:list={['header', { 'on-navy': home }]}>
+  <div class="wrap bar">
+    <a class="logo" href="/">
+      <img src={home ? logoWhite : logoNavy} alt="Indoprime, home page" width="197" height="45" />
+    </a>
+    <nav aria-label="Main">
+      <ul role="list">
+        {
+          menu.map(({ name, href }) => (
+            <li>
+              <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>
+                {name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="button" href="/enquiry/" data-enquiry-link>Request a quotation</a>
+    <a class="short" href="/enquiry/" data-enquiry-short hidden>Enquiry</a>
+    {/* Without a script, "Menu" leads to the page links in the footer. */}
+    <a class="open" href="#pages" data-menu-link>Menu</a>
+    <button type="button" class="open" data-menu-open hidden>Menu</button>
+  </div>
+</header>
+
+<dialog class="menu on-navy" aria-label="Menu" data-menu>
+  <div class="wrap bar">
+    <a class="logo" href="/">
+      <img src={logoWhite} alt="Indoprime, home page" width="197" height="45" />
+    </a>
+    <button type="button" class="open" data-menu-close>Close</button>
+  </div>
+  <div class="wrap">
+    <nav aria-label="Pages">
+      <ul role="list">
+        {
+          menu.map(({ name, href }) => (
+            <li>
+              <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>
+                {name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="button" href="/enquiry/" data-enquiry-link>Request a quotation</a>
+    </nav>
+    <p class="contact">
+      <a class="link" href={whatsappLink([])} data-whatsapp>Chat on WhatsApp</a>
+      <a class="link" href={`mailto:${company.contact.email}`}>{company.contact.email}</a>
+    </p>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
+  const open = document.querySelector<HTMLElement>('[data-menu-open]')!;
+
+  document.querySelector<HTMLElement>('[data-menu-link]')!.hidden = true;
+  open.hidden = false;
+
+  open.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('close', () => open.focus());
+  document.querySelector('[data-menu-close]')!.addEventListener('click', () => menu.close());
+
+  // The full menu is in the header on wide windows, and Back must not return to an open menu.
+  matchMedia('(min-width: 1100px)').addEventListener('change', () => menu.close());
+  addEventListener('pagehide', () => menu.close());
+</script>
+
+<style>
+  .header {
+    z-index: 2;
+    background: var(--paper);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .header.on-navy {
+    background: var(--navy);
+    border-block-end: 0;
+  }
+
+  /* On a very low window, such as a phone on its side, the header would take too much room. */
+  @media (min-height: 480px) {
+    .header {
+      position: sticky;
+      inset-block-start: 0;
+    }
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-block-size: var(--header);
+  }
+
+  .logo {
+    flex: none;
+    margin-inline-end: auto;
+    padding-block: 0.25rem;
+  }
+
+  .logo img {
+    inline-size: 158px;
+  }
+
+  .header nav,
+  .header .button {
+    display: none;
+  }
+
+  .short,
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding: 0;
+    color: var(--strong);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .short {
+    text-decoration: underline 2px var(--underline);
+    text-underline-offset: 5px;
+  }
+
+  .header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--strong);
+    font-size: 0.97rem;
+    font-weight: 500;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.15s;
+  }
+
+  .header nav a:hover,
+  .header nav a[aria-current] {
+    text-decoration-color: var(--underline);
+  }
+
+  .menu {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: 0 0 2rem;
+    border: 0;
+    overflow-y: auto;
+  }
+
+  .menu::backdrop {
+    background: var(--navy);
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+  .menu nav {
+    padding-block: 0.5rem 1.75rem;
+  }
+
+  .menu nav li a {
+    display: flex;
+    align-items: center;
+    min-block-size: 60px;
+    border-block-end: 1px solid var(--line);
+    color: var(--strong);
+    font: 400 1.75rem / 1.2 var(--display);
+    text-decoration: none;
+  }
+
+  .menu nav li a[aria-current] {
+    text-decoration: underline 2px var(--underline);
+    text-underline-offset: 7px;
+  }
+
+  .menu .button {
+    inline-size: 100%;
+    margin-block-start: 1.75rem;
+  }
+
+  .contact {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+
+  @media (min-width: 1100px) {
+    .logo img {
+      inline-size: 197px;
+    }
+
+    .header nav,
+    .header .button {
+      display: flex;
+    }
+
+    .header nav ul {
+      display: flex;
+      gap: 1.875rem;
+    }
+
+    /* Wide enough for "Your enquiry (40)" too, so the menu never shifts. */
+    .header .button {
+      min-inline-size: 11.8rem;
+      min-block-size: 44px;
+      margin-inline-start: 0.625rem;
+      padding-inline: 1.25rem;
+    }
+
+    .header .short,
+    .header .open {
+      display: none;
+    }
+  }
+</style>

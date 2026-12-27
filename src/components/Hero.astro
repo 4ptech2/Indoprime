@@ -1,0 +1,114 @@
+---
+import { getImage } from 'astro:assets';
+import wide from '../assets/images/hero-towels-navy.jpg';
+import phone from '../assets/images/hero-towels-navy-phone.jpg';
+
+const PHONES = '(max-width: 699.98px)';
+const versions = [
+  { src: phone, widths: [480, 780, 1111], media: PHONES },
+  { src: wide, widths: [1000, 1440, 1920, 2400], media: undefined },
+];
+
+const make = (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg') =>
+  getImage({ src, widths, format, quality: 80 });
+
+const sources = await Promise.all(
+  versions.flatMap(({ src, widths, media }) =>
+    (['avif', 'webp', 'jpg'] as const).map(async (format) => ({
+      srcset: (await make(src, widths, format)).srcSet.attribute,
+      type: format === 'jpg' ? 'image/jpeg' : `image/${format}`,
+      media,
+      width: src.width,
+      height: src.height,
+    })),
+  ),
+);
+const last = await make(wide, [1440], 'jpg');
+---
+
+<section class="hero on-navy">
+  <div class="wrap words">
+    <h1>Hotel towels from Indian mills, weighed and checked before they ship</h1>
+    <p class="lead">
+      White, coloured, pool, gym and salon towels for importers, wholesalers and hotel suppliers. Tell us the size and
+      weight you buy, and we quote FOB or CIF in your currency.
+    </p>
+    <p class="buttons">
+      <a class="button" href="/enquiry/">Request a quotation</a>
+      <a class="button second" href="/catalogue/">Open the catalogue</a>
+    </p>
+  </div>
+  <picture>
+    {sources.map((source) => <source {...source} sizes="100vw" />)}
+    <img
+      src={last.srcSet.values[0]!.url}
+      width={wide.width}
+      height={wide.height}
+      alt="Folded and rolled white towels on a wooden counter against a navy wall, beside a round lamp"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
+</section>
+
+<style>
+  .hero {
+    overflow: hidden;
+  }
+
+  .words {
+    position: relative;
+    z-index: 1;
+    padding-block-start: clamp(40px, 5.25vw, 84px);
+  }
+
+  h1 {
+    max-inline-size: 17em;
+  }
+
+  .lead {
+    max-inline-size: 41em;
+    margin-block-start: 1.5rem;
+    font-size: clamp(1.0625rem, 1.32vw, 1.1875rem);
+  }
+
+  .buttons {
+    margin-block-start: 1.875rem;
+  }
+
+  /* The picture starts behind the words, and its dark wall fades into the navy above it. */
+  picture {
+    display: block;
+    position: relative;
+    margin-block-start: -96px;
+  }
+
+  picture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      var(--navy),
+      rgb(6 22 67 / 0.86) 12%,
+      rgb(6 22 67 / 0.35) 32%,
+      rgb(6 22 67 / 0) 48%
+    );
+  }
+
+  img {
+    inline-size: 100%;
+  }
+
+  @media (min-width: 700px) {
+    picture {
+      margin-block-start: -20.5vw;
+    }
+
+    /* On very wide screens the picture stops growing in height and keeps its counter. */
+    img {
+      max-block-size: 1364px;
+      object-fit: cover;
+      object-position: bottom;
+    }
+  }
+</style>

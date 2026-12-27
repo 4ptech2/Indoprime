@@ -1,0 +1,197 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { pages, PHONE, plain, seeEverything, siteMap, WIDE } from './support/site';
+
+const details = [
+  'Indoprime Global Exports Pvt. Ltd.',
+  'CIN U46909MH2025PTC450223',
+  '23, Progressive Ambience, Plot No. 15/5, Sector 11, Koparkhairane, Navi Mumbai, Maharashtra 400709, India',
+  '+91 98333 85579',
+  'laveena.belani@ipgexports.com',
+  'Laveena Belani, Member of the Board of Directors',
+];
+
+/** Runs in the page: how many pixels each visible picture has, and how many this screen could show. */
+async function sharpness() {
+  const loaded = [...document.images].filter(
+    (img) => img.naturalWidth && img.getBoundingClientRect().width && !img.currentSrc.endsWith('.svg'),
+  );
+  return Promise.all(
+    loaded.map(async (img) => {
+      const box = img.getBoundingClientRect();
+      const file = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
+      const scale = Math.max(box.width / file.width, box.height / file.height);
+      return {
+        file: img.currentSrc.replace(/.*\//, ''),
+        has: file.width,
+        needs: Math.round(file.width * scale * devicePixelRatio),
+        largest: Math.max(...img.srcset.split(',').map((part) => parseInt(part.trim().split(' ')[1] ?? '0'))),
+      };
+    }),
+  );
+}
+
+test('every page is one of the pages in the site map', () => {
+  expect(pages.filter((address) => !siteMap.includes(address))).toEqual([]);
+});
+
+test('titles and descriptions are short, and each is used once', async ({ page }) => {
+  const titles: string[] = [];
+  const descriptions: string[] = [];
+  for (const address of pages) {
+    await page.goto(address);
+    titles.push(await page.title());
+    descriptions.push((await page.locator('meta[name=description]').getAttribute('content')) ?? '');
+  }
+  expect(new Set(titles).size).toBe(pages.length);
+  expect(new Set(descriptions).size).toBe(pages.length);
+  for (const title of titles) expect(title.length).toBeLessThanOrEqual(60);
+  for (const text of descriptions) {
+    expect(text.length).toBeGreaterThan(50);
+    expect(text.length).toBeLessThanOrEqual(155);
+  }
+});
+
+for (const address of pages) {
+  test.describe(address, () => {
+    test('has the six company details as text in the footer', async ({ page }) => {
+      await page.goto(address);
+      const footer = plain(await page.getByRole('contentinfo').innerText());
+      for (const detail of details) expect(footer).toContain(detail);
+      expect(footer).toContain('HS 6302.60 for cotton terry towels. Made in India.');
+      expect(footer).toContain('© 2026 Indoprime Global Exports Pvt. Ltd.');
+    });
+
+    test('has one main heading, headings in order, and a share picture', async ({ page, request }) => {
+      await page.goto(address);
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
+      await expect(page.locator('h1')).toHaveCount(1);
+      const levels = await page.locator('h1, h2, h3, h4').evaluateAll((all) => all.map((h) => Number(h.tagName[1])));
+      levels.forEach((level, n) => expect(level - (levels[n - 1] ?? 0)).toBeLessThanOrEqual(1));
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://www.ipgexports.com${address}`);
+      const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+      expect(picture).toBe('https://www.ipgexports.com/share-image.jpg');
+      expect((await request.get('/share-image.jpg')).ok()).toBe(true);
+    });
+
+    for (const [name, viewport] of [['wide', WIDE], ['phone', PHONE]] as const) {
+      test(`axe finds nothing (${name})`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.goto(address);
+        await seeEverything(page);
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+      });
+    }
+
+    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+      test(`does not scroll sideways at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(address);
+        const wider = await page.evaluate(() => {
+          scrollTo({ left: 500, behavior: 'instant' });
+          return { moved: scrollX, extra: document.documentElement.scrollWidth - innerWidth };
+        });
+        expect(wider).toEqual({ moved: 0, extra: 0 });
+      });
+    }
+
+    test('asks no other website for anything, sets no cookie and breaks no safety rule', async ({ page, context }) => {
+      const outside: string[] = [];
+      const errors: string[] = [];
+      page.on('request', (r) => new URL(r.url()).host !== 'localhost:4321' && outside.push(r.url()));
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push(e.message));
+      const answer = await page.goto(address);
+      expect(answer!.headers()['content-security-policy']).toContain("default-src 'self'");
+      await seeEverything(page);
+      expect(outside).toEqual([]);
+      expect(errors).toEqual([]);
+      expect(await context.cookies()).toEqual([]);
+    });
+
+    test('every picture has a text alternative and fixed dimensions, and the page says they are illustrative', async ({ page }) => {
+      await page.goto(address);
+      const wrong = await page.locator('img').evaluateAll((all) =>
+        (all as HTMLImageElement[])
+          .filter((img) => !img.hasAttribute('alt') || !img.getAttribute('width') || !img.getAttribute('height'))
+          .map((img) => img.src),
+      );
+      expect(wrong).toEqual([]);
+      await expect(page.locator('body')).toContainText('Pictures are illustrative.');
+    });
+
+    for (const [name, viewport] of [['wide', WIDE], ['phone', PHONE]] as const) {
+      test(`no picture is softer than the screen (${name})`, async ({ browser }) => {
+        const context = await browser.newContext({ viewport, deviceScaleFactor: 2, baseURL: 'http://localhost:4321' });
+        const page = await context.newPage();
+        await page.goto(address);
+        await seeEverything(page);
+
+        const checked = new Set<string>();
+        const soft = new Set<string>();
+        const measure = async () => {
+          for (const { file, has, needs, largest } of await page.evaluate(sharpness)) {
+            checked.add(file);
+            // A picture may only fall short of the screen when the kit has nothing larger.
+            if (has < needs * 0.98 && has < largest) soft.add(`${file} is ${has} px wide and needs ${needs}`);
+          }
+        };
+        await measure();
+
+        // Some pictures only show when the visitor points at a row or moves the band.
+        const rows = page.locator('[data-range] a');
+        if (name === 'wide') {
+          for (let n = 0; n < (await rows.count()); n++) {
+            await rows.nth(n).hover({ position: { x: 20, y: 20 } });
+            await page.waitForFunction(() =>
+              [...document.querySelectorAll<HTMLImageElement>('[data-range] [data-active] img')].every((img) => img.naturalWidth),
+            );
+            await measure();
+          }
+        }
+        for (const list of await page.locator('[data-band] ul').all()) {
+          await list.evaluate((ul) => ul.scrollTo({ left: ul.scrollWidth, behavior: 'instant' }));
+          await page.waitForFunction(() =>
+            [...document.querySelectorAll<HTMLImageElement>('[data-band] li:last-child img')].every((img) => img.naturalWidth),
+          );
+          await measure();
+        }
+
+        expect([...soft]).toEqual([]);
+        if (address === '/') expect(checked.size).toBeGreaterThan(18);
+        await context.close();
+      });
+    }
+
+    test('links lead to pages in the site map, and the contact links are right', async ({ page, request }) => {
+      await page.goto(address);
+      const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+      const inside = links.filter((href) => href.startsWith('/')).map((href) => href.split('#')[0]!);
+      const pdf = '/catalogue/indoprime-bath-linen-catalogue.pdf';
+      expect(inside.filter((href) => href !== pdf && !siteMap.includes(href))).toEqual([]);
+      if (inside.includes(pdf)) {
+        const file = await request.get(pdf);
+        expect(file.headers()['content-type']).toBe('application/pdf');
+      }
+      for (const href of links.filter((link) => link.startsWith('#'))) await expect(page.locator(href)).toHaveCount(1);
+      const allowed = /^(\/|#|mailto:laveena\.belani@ipgexports\.com$|tel:\+919833385579$|https:\/\/wa\.me\/919833385579\?text=)/;
+      expect(links.filter((href) => !allowed.test(href))).toEqual([]);
+    });
+
+    test('buttons and links are at least 44 px high on a phone', async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto(address);
+      const small = await page.locator('a[href], button, input:not([type=radio]), fieldset label').evaluateAll((all) =>
+        (all as HTMLElement[])
+          .filter((el) => el.checkVisibility() && !el.matches('.skip-link') && !el.closest('p')?.innerText.replace(el.innerText, '').trim())
+          .map((el) => [el.innerText || el.getAttribute('aria-label') || el.outerHTML.slice(0, 80), el.getBoundingClientRect().height] as const)
+          .filter(([, height]) => height < 43.5)
+          .map(([text, height]) => `${text}: ${height}`),
+      );
+      expect(small).toEqual([]);
+    });
+  });
+}

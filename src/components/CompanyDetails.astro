@@ -1,0 +1,86 @@
+---
+// Indian company law asks for these on the home page (docs/BRIEF.md, section 2.1).
+import company from '../data/company.json';
+
+const [street, city] = company.registeredOffice.display;
+---
+
+<dl>
+  <div>
+    <dt>Company</dt>
+    <dd>{company.legalName}</dd>
+  </div>
+  <div>
+    <dt>Company number</dt>
+    <dd>CIN {company.cin}</dd>
+  </div>
+  <div>
+    <dt>Registered office</dt>
+    <dd>{street} <br class="wide" />{city}</dd>
+  </div>
+  <div>
+    <dt>Phone and WhatsApp</dt>
+    <dd><a href={`tel:${company.phone.e164}`}>{company.phone.display}</a></dd>
+  </div>
+  <div>
+    <dt>Email</dt>
+    <dd><a href={`mailto:${company.contact.email}`}>{company.contact.email}</a></dd>
+  </div>
+  <div>
+    <dt>Contact for enquiries and complaints</dt>
+    <dd>{company.contact.name}, {company.contact.role}</dd>
+  </div>
+</dl>
+
+<style>
+  dl {
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 1.25rem;
+  }
+
+  dl > div {
+    padding-block: 0.375rem;
+  }
+
+  dt {
+    color: var(--label);
+    font-size: var(--size-label);
+  }
+
+  dd {
+    color: var(--strong);
+    font-weight: 500;
+  }
+
+  dd a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block: -8px;
+    text-decoration: underline 1px var(--line);
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.15s;
+  }
+
+  dd a:hover {
+    text-decoration-color: var(--underline);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 560px) {
+    dl > div {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 1240px) {
+    .wide {
+      display: inline;
+    }
+  }
+</style>

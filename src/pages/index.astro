@@ -1,0 +1,369 @@
+---
+import mockup from '../assets/images/catalogue-mockup.jpg';
+import BorderBand from '../components/BorderBand.astro';
+import CompanyDetails from '../components/CompanyDetails.astro';
+import Hero from '../components/Hero.astro';
+import Pic from '../components/Pic.astro';
+import RangeList from '../components/RangeList.astro';
+import WeightPicker from '../components/WeightPicker.astro';
+import { types } from '../data/products.json';
+import Base from '../layouts/Base.astro';
+import { pdf } from '../lib/catalogue-pdf';
+import { unbroken } from '../lib/format';
+import { whatsappLink } from '../lib/whatsapp';
+
+const bathTowels = types.find((type) => type.slug === 'white-bath-towels')!;
+---
+
+<Base
+  home
+  title="Hotel towels and bath linen from India | Indoprime"
+  description="Hotel, pool, gym and salon towels from Indian mills for importers and hotel suppliers. Every size, GSM and weight listed. Samples sent at cost."
+>
+  <Hero />
+
+  <dl class="facts wrap">
+    <div>
+      <dt>Bath towels</dt>
+      <dd>{unbroken(bathTowels.weight.replace('–', ' to '))}</dd>
+    </div>
+    <div>
+      <dt>Borders</dt>
+      <dd>Nine, woven in</dd>
+    </div>
+    <div>
+      <dt>Production</dt>
+      <dd>Generally <span class="nowrap">45 to 60 days</span></dd>
+    </div>
+    <div>
+      <dt>Samples</dt>
+      <dd>Sent at cost</dd>
+    </div>
+  </dl>
+
+  <section class="section weights">
+    <div class="wrap">
+      <div class="opening">
+        <h2>Choose a bath towel by weight</h2>
+        <p>
+          Seven white bath towels and a bath sheet, from the lightest at the top to the heaviest at the bottom, each with
+          its border.
+        </p>
+      </div>
+      <WeightPicker />
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap">
+      <div class="opening">
+        <h2>Nine kinds of towel, every size and weight listed</h2>
+        <p>
+          All products are available in colours matched to a Pantone number, subject to product specifications.
+        </p>
+      </div>
+      <RangeList />
+    </div>
+  </section>
+
+  <section class="section borders">
+    <div class="wrap">
+      <div class="opening">
+        <h2>The border sets the character of the towel</h2>
+        <p>
+          Nine finishes, each one woven in, not sewn on. Ask for any of them on other sizes and weights, subject to product
+          specifications.
+        </p>
+      </div>
+    </div>
+    <BorderBand />
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>How an order works</h2>
+      <ol class="steps" role="list">
+        <li>
+          <h3>Choose your range</h3>
+          <p>Start from any size, weight and border here, or send us your own target specification.</p>
+        </li>
+        <li>
+          <h3>Define your configuration</h3>
+          <p>
+            Fibre, colour, GSM, dimensions, logo embroidery and wash-care labels, subject to the minimum order quantity
+            (MOQ).
+          </p>
+        </li>
+        <li>
+          <h3>Review samples</h3>
+          <p>Samples can be sent at cost. Check the size, weight, colour, feel and finish for yourself.</p>
+        </li>
+        <li>
+          <h3>Confirm quantity and terms</h3>
+          <p>Products are made to order. We work through the MOQ with you.</p>
+        </li>
+        <li>
+          <h3>Receive the quotation and production plan</h3>
+          <p>
+            FOB or CIF, in the currency you ask for. Production is generally planned within
+            <span class="nowrap">45–60 days</span>.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap">
+      <h2>Who we supply</h2>
+      <ul class="buyers" role="list">
+        <li>
+          <h3>UK importers and wholesalers</h3>
+          <p>White bath towels with matching hand towels and bathmats, together in one container.</p>
+          <a class="link" href="/importing/#uk">Importing into the UK</a>
+        </li>
+        <li>
+          <h3>UAE hotel suppliers</h3>
+          <p>White sets and striped pool towels, quoted FOB or CIF Jebel Ali.</p>
+          <a class="link" href="/importing/#uae">Importing into the UAE</a>
+        </li>
+        <li>
+          <h3>Salon, spa and gym suppliers</h3>
+          <p>Black, coloured and gym towels, with your logo if you want it.</p>
+          <a class="link" href="/towels/dark-salon-and-spa-towels/">See dark salon and spa towels</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="catalogue">
+    <Pic
+      src={mockup}
+      alt="The printed catalogue: the cover, and an open spread with the range table"
+      widths={[600, 900, 1200, 1700, 2400]}
+      sizes="(min-width: 820px) 58.4vw, 100vw"
+    />
+    <div class="words">
+      <h2>The whole range on eight pages</h2>
+      <p>Read the catalogue here, or download the PDF. No form to fill in.</p>
+      <p class="buttons">
+        <a class="button" href="/catalogue/">Read the catalogue</a>
+        <a class="link" href={pdf.href}>Download the PDF ({pdf.size})</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section on-navy">
+    <div class="wrap company">
+      <div>
+        <h2>An export company, not a mill</h2>
+        <p>
+          Indoprime is based in Navi Mumbai. We buy finished towels from Indian mills to an agreed specification, weigh and
+          check them, and ship them under our own name.
+        </p>
+        <p>You deal with one person from the first question to the shipping papers.</p>
+        <p class="buttons">
+          <a class="button" href="/enquiry/">Request a quotation</a>
+          <a class="button second" href={whatsappLink([])} data-whatsapp>Chat on WhatsApp</a>
+        </p>
+      </div>
+      <CompanyDetails />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .white {
+    background: var(--white);
+  }
+
+  .tint {
+    background: var(--tint);
+  }
+
+  .borders {
+    padding-block-end: 0;
+  }
+
+  /* Four facts */
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .facts > div {
+    padding-block: 1.1rem;
+  }
+
+  .facts > div:nth-child(even) {
+    border-inline-start: 1px solid var(--rule);
+    padding-inline-start: 1rem;
+  }
+
+  .facts > div:nth-child(n + 3) {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    color: var(--label);
+    font-size: var(--size-label);
+    line-height: 1.4;
+  }
+
+  .facts dd {
+    color: var(--strong);
+    font: 400 1.2rem / 1.35 var(--display);
+  }
+
+  .weights {
+    border-block-start: 1px solid var(--rule);
+  }
+
+  /* Five steps, numbered because they are a real sequence */
+  .steps {
+    margin-block-start: 2rem;
+    border-block-start: 1px solid var(--navy);
+    counter-reset: step;
+  }
+
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    padding-block: 1.1rem 1.4rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .steps li::before {
+    content: counter(step);
+    grid-row: span 2;
+    color: var(--gold);
+    font: 400 2rem / 1 var(--display);
+  }
+
+  .steps p {
+    margin-block-start: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  /* Three kinds of buyer */
+  .buyers {
+    display: grid;
+    gap: 1.75rem 3rem;
+    margin-block-start: 2rem;
+  }
+
+  .buyers li {
+    border-block-start: 1px solid var(--navy);
+    padding-block-start: 1rem;
+  }
+
+  .buyers h3 {
+    font-size: 1.35rem;
+  }
+
+  .buyers p {
+    margin-block: 0.35rem 0.4rem;
+  }
+
+  /* The catalogue */
+  .catalogue .words {
+    padding: 2.75rem var(--margin) var(--section);
+  }
+
+  .catalogue h2 + p {
+    margin-block-start: 0.75rem;
+  }
+
+  .catalogue .buttons {
+    margin-block-start: 1.5rem;
+  }
+
+  /* The company */
+  .company {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .company p {
+    margin-block-start: 1rem;
+  }
+
+  .company .buttons {
+    margin-block-start: 1.75rem;
+  }
+
+  @media (min-width: 820px) {
+    .facts {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .facts > div:nth-child(n) {
+      border-block: 0;
+      padding-block: 1.75rem 1.6rem;
+    }
+
+    .facts > div + div {
+      border-inline-start: 1px solid var(--rule);
+      padding-inline-start: 1.5rem;
+    }
+
+    .facts dd {
+      font-size: 1.32rem;
+    }
+
+    .buyers {
+      grid-template-columns: repeat(3, 1fr);
+      margin-block-start: 3rem;
+    }
+
+    .catalogue {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      align-items: center;
+    }
+
+    .catalogue .words {
+      padding: 2rem var(--margin) 2rem 4rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      margin-block-start: 3rem;
+    }
+
+    .steps li {
+      display: block;
+      padding-block: 1.25rem 0;
+      padding-inline: 1.375rem;
+      border-block-end: 0;
+    }
+
+    .steps li:first-child {
+      padding-inline-start: 0;
+    }
+
+    .steps li:last-child {
+      padding-inline-end: 0;
+    }
+
+    .steps li + li {
+      border-inline-start: 1px solid var(--rule);
+    }
+
+    .steps li::before {
+      display: block;
+      margin-block-end: 1.1rem;
+      font-size: 2.5rem;
+    }
+
+    .company {
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5rem;
+    }
+  }
+</style>
