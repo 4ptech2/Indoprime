@@ -1,0 +1,332 @@
+---
+// The owner approves this page before launch, because buyers will act on it (docs/BRIEF.md, section 7.7).
+import ClosingBand from '../components/ClosingBand.astro';
+import Facts from '../components/Facts.astro';
+import Base from '../layouts/Base.astro';
+import company from '../data/company.json';
+
+const countries = [
+  {
+    id: 'uk',
+    title: 'Into the UK',
+    rows: [
+      {
+        name: 'Import duty',
+        value:
+          '0% for Indian cotton towels that meet the origin rules of the UK–India trade agreement, in force since 15\u00a0July\u00a02026. The standard rate is 12%.',
+      },
+      { name: 'Import VAT', value: '20%' },
+      { name: 'Proof of origin', value: 'An origin declaration with the shipping papers' },
+      { name: 'We quote', value: 'FOB, or CIF to the UK port you name' },
+    ],
+  },
+  {
+    id: 'uae',
+    title: 'Into the UAE',
+    rows: [
+      {
+        name: 'Import duty',
+        value: '0% with a certificate of origin under the India–UAE trade agreement (CEPA), 5%\u00a0without\u00a0one.',
+      },
+      { name: 'VAT', value: '5%' },
+      { name: 'Proof of origin', value: 'A CEPA certificate of origin' },
+      { name: 'We quote', value: 'FOB, or CIF Jebel Ali or another port you name' },
+    ],
+  },
+];
+
+// How far our price goes along the way from the mill to the buyer.
+const parts = ['To the ship', 'Sea freight and insurance', 'Duty, VAT and transport from your port'];
+const terms = [
+  { name: 'FOB', ours: 1 },
+  { name: 'CIF', ours: 2 },
+];
+
+const papers = ['Commercial invoice', 'Packing list', 'Bill of lading', 'Origin declaration or certificate'];
+---
+
+<Base
+  title="Importing towels from India: UK and UAE | Indoprime"
+  description="What UK and UAE buyers pay in import duty on Indian cotton towels, how FOB and CIF differ, and which papers come with each shipment."
+>
+  <section class="intro">
+    <div class="wrap opening">
+      <h1>Importing towels from India</h1>
+      <p class="lead">What you pay at your border, who pays the freight, and which papers come with the goods.</p>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap">
+      <div class="countries">
+        {
+          countries.map(({ id, title, rows }) => (
+            <div id={id}>
+              <h2>{title}</h2>
+              <Facts rows={rows} />
+            </div>
+          ))
+        }
+      </div>
+      <p class="checked">
+        Rates checked on 27 December 2026.
+        <a class="link" href="https://www.trade-tariff.service.gov.uk/commodities/6302600090?country=IN">UK Trade Tariff</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>FOB or CIF</h2>
+      <div class="terms">
+        <div>
+          <h3>FOB (free on board)</h3>
+          <p>
+            Our price covers everything until the towels are on the ship at the port of loading. You arrange and pay for the sea
+            freight.
+          </p>
+        </div>
+        <div>
+          <h3>CIF (cost, insurance and freight)</h3>
+          <p>Our price also covers sea freight and insurance to your port.</p>
+        </div>
+      </div>
+      {/* The roles keep it a table for screen readers, whatever its shape. */}
+      <table role="table">
+        <caption class="visually-hidden">Which costs are in our price</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <td role="cell"></td>
+            {
+              parts.map((part) => (
+                <th scope="col" role="columnheader">
+                  {part}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            terms.map(({ name, ours }) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  {name}
+                </th>
+                {parts.map((part, n) => (
+                  <td role="cell" class:list={{ ours: n < ours }} data-part={`${part}: `}>
+                    {n < ours ? 'In our price' : 'You pay'}
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap details">
+      <div>
+        <h2>Papers with each shipment</h2>
+        <ul role="list">{papers.map((paper) => <li>{paper}</li>)}</ul>
+      </div>
+      <div>
+        <h2>Filling a container</h2>
+        <p>
+          Bath towels, hand towels and bathmats can share one container. For a smaller first order, ask us about a shared
+          container.
+        </p>
+      </div>
+      <div>
+        <h2>Customs code and origin</h2>
+        <p>{company.customsCode} <span class="nowrap">{company.origin}</span></p>
+      </div>
+    </div>
+  </section>
+
+  <ClosingBand />
+</Base>
+
+<style>
+  .intro {
+    padding-block-end: clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .intro .opening {
+    margin-block-end: 0;
+  }
+
+  .countries {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .countries h2 {
+    margin-block-end: 1.25rem;
+  }
+
+  .checked {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    margin-block-start: 1.75rem;
+    color: var(--grey);
+  }
+
+  .terms {
+    display: grid;
+    gap: 1.5rem 3rem;
+    margin-block: 1.75rem 2.5rem;
+  }
+
+  .terms h3 {
+    font-size: 1.35rem;
+  }
+
+  .terms p {
+    margin-block-start: 0.35rem;
+  }
+
+  /* Who pays for which part of the way: filled is in our price */
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  thead td {
+    display: none;
+  }
+
+  thead th {
+    align-self: end;
+    padding: 0 0.5rem 0.6rem 0;
+    color: var(--grey);
+    font-size: var(--size-label);
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: start;
+  }
+
+  tbody th {
+    grid-column: 1 / -1;
+    padding-block: 0.75rem 0.25rem;
+    color: var(--navy);
+    font: 500 1.18rem / 1.4 var(--display);
+    text-align: start;
+  }
+
+  tbody td {
+    padding: 0.9rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-inline-start-width: 0;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  tbody td.ours {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  /* The narrowest phones, and very large letters: the parts of the way below each other */
+  @media (max-width: 21.99em) {
+    thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    tbody td {
+      border-inline-start-width: 1px;
+      border-block-start-width: 0;
+    }
+
+    tbody th + td {
+      border-block-start-width: 1px;
+    }
+
+    tbody td::before {
+      content: attr(data-part);
+      font-weight: 400;
+    }
+  }
+
+  .details {
+    display: grid;
+    gap: 2.5rem 3rem;
+  }
+
+  .details h2 {
+    margin-block-end: 0.75rem;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .details li {
+    padding-block: 0.65rem;
+    border-block-start: 1px solid var(--rule);
+    color: var(--navy);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 43.75em) {
+    .terms {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    tr {
+      grid-template-columns: 6rem repeat(3, minmax(0, 1fr));
+    }
+
+    thead td {
+      display: block;
+    }
+
+    tbody th {
+      grid-column: auto;
+      align-self: center;
+      padding-block: 0;
+    }
+
+    tbody tr + tr {
+      margin-block-start: 0.5rem;
+    }
+
+    tbody td {
+      padding: 1.1rem 1.1rem;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .countries {
+      grid-template-columns: 1fr 1fr;
+      gap: 4.5rem;
+    }
+
+    .terms {
+      gap: 4.5rem;
+    }
+
+    .details {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

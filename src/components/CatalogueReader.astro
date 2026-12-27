@@ -1,0 +1,271 @@
+---
+// The eight catalogue pages (docs/BRIEF.md, section 8.8). On wide screens they lie open like the
+// booklet: the cover on the right, three spreads, the back on the left. A page opens larger in a dialog.
+// Without JavaScript it leads to the same page of the PDF.
+import type { ImageMetadata } from 'astro';
+import { pdf } from '../lib/catalogue-pdf';
+import Pic from './Pic.astro';
+
+const files = import.meta.glob<ImageMetadata>('../assets/catalogue-pages/page-*.jpg', { eager: true, import: 'default' });
+
+const pages = [
+  { summary: 'Cover', links: [] },
+  {
+    summary: 'The range at a glance: nine types with sizes, GSM and weights',
+    links: [{ name: 'Towels', href: '/towels/' }],
+  },
+  {
+    summary: 'White bath towels and bath sheets',
+    links: [
+      { name: 'White bath towels', href: '/towels/white-bath-towels/' },
+      { name: 'Bath sheets', href: '/towels/bath-sheets/' },
+    ],
+  },
+  {
+    summary: 'Hand towels, face towels and bathmats',
+    links: [
+      { name: 'Hand towels', href: '/towels/hand-towels/' },
+      { name: 'Face towels', href: '/towels/face-towels/' },
+      { name: 'Bathmats', href: '/towels/bathmats/' },
+    ],
+  },
+  {
+    summary: 'Pool, gym, salon and coloured towels',
+    links: [
+      { name: 'Pool', href: '/towels/pool-towels/' },
+      { name: 'Gym', href: '/towels/gym-towels/' },
+      { name: 'Dark salon and spa', href: '/towels/dark-salon-and-spa-towels/' },
+      { name: 'Coloured', href: '/towels/coloured-towels/' },
+    ],
+  },
+  { summary: 'The nine border finishes', links: [{ name: 'Borders', href: '/borders/' }] },
+  { summary: 'Customisation and the five steps of an order', links: [{ name: 'Made to order', href: '/made-to-order/' }] },
+  { summary: 'Contact details', links: [{ name: 'Enquiry', href: '/enquiry/' }] },
+].map((page, n) => ({ ...page, number: n + 1, src: files[`../assets/catalogue-pages/page-${n + 1}.jpg`]! }));
+---
+
+<div class="reader">
+  <div class="start"><slot name="start" /></div>
+  <ol role="list">
+    {
+      pages.map(({ number, src, summary, links }) => (
+        <li data-sheet>
+          <a class="page" href={`${pdf.href}#page=${number}`} data-page>
+            <Pic
+              src={src}
+              alt={`Catalogue page ${number}`}
+              widths={[360, 540, 720, 1000, 1400]}
+              sizes="(min-width: 1464px) 658px, (min-width: 820px) 45vw, calc(100vw - 40px)"
+              first={number === 1}
+            />
+            <span class="visually-hidden">, open larger</span>
+          </a>
+          <div class="about">
+            <span class="number" aria-hidden="true">
+              {number}
+            </span>
+            <p data-summary>{summary}</p>
+            <p class="links" data-links>
+              {links.map(({ name, href }) => (
+                <a class="link" href={href}>
+                  {name}
+                </a>
+              ))}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="end"><slot name="end" /></div>
+</div>
+
+<dialog class="on-navy" aria-labelledby="open-page" data-large>
+  <div class="bar">
+    <p id="open-page" role="status"><span data-where></span><span class="which" data-which></span></p>
+    <button type="button" class="link" data-previous>Previous</button>
+    <button type="button" class="link" data-next>Next</button>
+    <button type="button" class="link" data-close>Close</button>
+  </div>
+  <div class="frame" role="group" aria-label="The page, larger" tabindex="0" autofocus data-frame></div>
+</dialog>
+
+<script>
+  const sheets = [...document.querySelectorAll<HTMLElement>('[data-sheet]')];
+  const dialog = document.querySelector<HTMLDialogElement>('[data-large]')!;
+  const part = (name: string) => dialog.querySelector<HTMLElement>(`[data-${name}]`)!;
+  const opener = (n: number) => sheets[n]!.querySelector<HTMLAnchorElement>('[data-page]')!;
+  let now = 0;
+
+  function show(n: number) {
+    now = n;
+    part('where').textContent = `Page ${n + 1} of ${sheets.length}`;
+    part('which').textContent = `: ${sheets[n]!.querySelector('[data-summary]')!.textContent}`;
+
+    // The same picture again, in a larger version. The small one shows until that has arrived.
+    const picture = opener(n).querySelector('picture')!.cloneNode(true) as HTMLElement;
+    const image = picture.querySelector('img')!;
+    const small = opener(n).querySelector('img')!.currentSrc;
+    if (small) image.style.background = `url("${small}") 0 0 / 100% 100%`;
+    image.alt = '';
+    image.loading = 'eager';
+    for (const source of picture.querySelectorAll('source, img')) source.setAttribute('sizes', '(min-width: 1120px) 1120px, 896px');
+    part('frame').replaceChildren(picture);
+    part('frame').scrollTo(0, 0);
+
+    // The buttons stay reachable at each end, so a keyboard visitor doesn't lose their place.
+    part('previous').setAttribute('aria-disabled', String(n === 0));
+    part('next').setAttribute('aria-disabled', String(n === sheets.length - 1));
+  }
+
+  sheets.forEach((_, n) =>
+    opener(n).addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return; // opens the PDF in a new tab
+      event.preventDefault();
+      show(n);
+      dialog.showModal();
+    }),
+  );
+  part('previous').addEventListener('click', () => now > 0 && show(now - 1));
+  part('next').addEventListener('click', () => now < sheets.length - 1 && show(now + 1));
+  part('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => opener(now).focus());
+</script>
+
+<style>
+  .reader {
+    display: grid;
+    gap: 3rem 2px;
+  }
+
+  ol {
+    display: contents;
+  }
+
+  li,
+  .start {
+    min-inline-size: 0;
+  }
+
+  .page {
+    position: relative;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .page :global(img) {
+    inline-size: 100%;
+    background: var(--paper);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block-start: 0.75rem;
+  }
+
+  .number {
+    color: var(--gold);
+    font: 400 1.6rem / 1.2 var(--display);
+  }
+
+  .about p {
+    line-height: 1.4;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    gap: 0 1.5rem;
+  }
+
+  /* One page, larger, over the whole window */
+  dialog {
+    max-inline-size: none;
+    max-block-size: none;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
+    padding: 0.6rem var(--margin);
+  }
+
+  .bar p {
+    flex: 1 1 auto;
+    max-inline-size: none;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .bar [aria-disabled='true'] {
+    color: var(--pale);
+    text-decoration-color: transparent;
+    cursor: default;
+  }
+
+  .frame {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .frame:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .frame :global(img) {
+    max-inline-size: none;
+    inline-size: clamp(56rem, 100%, 70rem);
+    margin-inline: auto;
+  }
+
+  :global(html:has([data-large][open])) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 51.24em) {
+    /* Spoken, but there is no room to show it. */
+    .which {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 51.25em) {
+    .reader {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 5rem;
+    }
+
+    .start {
+      align-self: center;
+      padding-inline-end: 3.5rem;
+    }
+
+    .end {
+      align-self: end;
+      padding-inline-start: 3.5rem;
+    }
+
+    .about {
+      padding-inline-end: 1.5rem;
+    }
+  }
+</style>

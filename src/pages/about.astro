@@ -1,0 +1,186 @@
+---
+import stack from '../assets/images/towel-stack-tall.jpg';
+import ClosingBand from '../components/ClosingBand.astro';
+import Facts from '../components/Facts.astro';
+import Pic from '../components/Pic.astro';
+import company from '../data/company.json';
+import Base from '../layouts/Base.astro';
+import { whatsappLink } from '../lib/whatsapp';
+
+const { contact, phone, ownerToConfirm } = company;
+
+const checks = [
+  { name: 'Weight', value: 'A sample of towels on the scale, against the agreed piece weight' },
+  { name: 'Size', value: 'Width and length, laid flat' },
+  { name: 'Finish', value: 'Borders, hems and stitching' },
+  { name: 'Colour', value: 'Against the approved sample or Pantone number' },
+  { name: 'Count', value: 'Pieces and cartons, against the packing list' },
+];
+
+const registered = new Date(company.registeredOn).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+// The last two appear by themselves once company.json has them.
+const register = [
+  { name: 'Legal name', value: company.registeredName },
+  { name: 'CIN', value: company.cin },
+  { name: 'Registered on', value: registered },
+  { name: 'Registered office', value: company.registeredOffice.display.join(' ') },
+  { name: 'GSTIN', value: ownerToConfirm.gstin },
+  { name: 'Export code (IEC)', value: ownerToConfirm.iec },
+].filter((row): row is { name: string; value: string } => Boolean(row.value));
+---
+
+<Base
+  title="About Indoprime Global Exports"
+  description="An export company in Navi Mumbai, registered in June 2025. We buy finished towels from Indian mills, weigh and check them, and ship them abroad."
+>
+  <section class="intro">
+    <div class="wrap top">
+      <div class="words">
+        <h1>An export company in Navi Mumbai</h1>
+        <p class="lead">
+          {company.legalName} sells bath linen made in India to importers, wholesalers and hotel suppliers in other countries. The
+          company was registered in June 2025.
+        </p>
+        <p>
+          We do not own a mill. We agree a specification with you, place the order with an Indian mill that makes that kind of
+          towel, check the goods before they leave, and ship them under our own name, FOB or CIF.
+        </p>
+      </div>
+      <div class="picture">
+        <Pic
+          src={stack}
+          alt="Stack of white, navy and sand towels with a woven diamond border, beside eucalyptus"
+          widths={[400, 600, 800, 1060]}
+          sizes="(min-width: 1464px) 527px, (min-width: 820px) calc(37.5vw - 23px), 100vw"
+          first
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap checks">
+      <h2>What we check before an order ships</h2>
+      <Facts rows={checks} large />
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap company">
+      <div>
+        <h2>Who you deal with</h2>
+        <p class="person">{contact.name}, {contact.role}</p>
+        <p>Write to Laveena for quotations, samples, questions or complaints.</p>
+        <ul role="list">
+          <li><a class="link" href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><a class="link" href={`tel:${phone.e164}`}>{phone.display}</a></li>
+          <li><a class="link" href={whatsappLink([])} data-whatsapp>Chat on WhatsApp</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Check the company</h2>
+        <p>
+          Look us up by name or CIN on the website of <a href="https://www.mca.gov.in/">India's Ministry of Corporate Affairs</a>.
+        </p>
+        <Facts rows={register} />
+      </div>
+    </div>
+  </section>
+
+  <ClosingBand />
+</Base>
+
+<style>
+  .top {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .top > * {
+    min-inline-size: 0;
+  }
+
+  .words p {
+    margin-block-start: 1.25rem;
+    max-inline-size: 54ch;
+  }
+
+  .picture {
+    margin-inline: calc(-1 * var(--margin));
+    background: var(--tint);
+  }
+
+  .picture :global(img) {
+    inline-size: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 75%;
+  }
+
+  .checks,
+  .company {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .company {
+    gap: 3.5rem;
+  }
+
+  .company h2 {
+    margin-block-end: 1rem;
+  }
+
+  .person {
+    margin-block-end: 0.35rem;
+    color: var(--navy);
+    font: 400 1.35rem / 1.35 var(--display);
+  }
+
+  .company ul {
+    margin-block-start: 1.25rem;
+  }
+
+  .company li {
+    border-block-start: 1px solid var(--rule);
+    padding-block: 0.25rem;
+  }
+
+  .company :global(dl) {
+    margin-block-start: 1.5rem;
+  }
+
+  @media (min-width: 51.25em) {
+    .top {
+      grid-template-columns: 7fr 5fr;
+      align-items: center;
+      gap: 3.5rem;
+    }
+
+    .picture {
+      margin-inline: 0;
+    }
+
+    .words h1 {
+      margin-block-end: 2rem;
+    }
+  }
+
+  @media (min-width: 62em) {
+    .checks {
+      grid-template-columns: 5fr 7fr;
+      gap: 4.5rem;
+    }
+
+    .company {
+      grid-template-columns: 5fr 7fr;
+      gap: 4.5rem;
+    }
+  }
+</style>

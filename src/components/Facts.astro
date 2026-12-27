@@ -1,0 +1,79 @@
+---
+// Names on the left, values on the right, a thin line under each row.
+interface Props {
+  rows: { name: string; value: string }[];
+  /** When the names matter as much as the values. */
+  large?: boolean;
+}
+
+const { rows, large = false } = Astro.props;
+
+/** A value that opens with a rate, such as "0% with …", shows the rate large. */
+const split = (value: string) => /^(\d+%)(.*)$/s.exec(value)?.slice(1) ?? ['', value];
+---
+
+<dl class:list={{ large }}>
+  {
+    rows.map(({ name, value }) => {
+      const [rate, rest] = split(value);
+      return (
+        <div>
+          <dt>{name}</dt>
+          <dd>
+            {rate && <strong>{rate}</strong>}
+            {rest}
+          </dd>
+        </div>
+      );
+    })
+  }
+</dl>
+
+<style>
+  dl {
+    border-block-start: 1px solid var(--navy);
+  }
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(6.6rem, 30%) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 1.25rem;
+    padding-block: 0.8rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  dt {
+    color: var(--grey);
+    font-size: var(--size-label);
+    line-height: 1.6;
+  }
+
+  dd {
+    color: var(--navy);
+    font-weight: 500;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .large dt {
+    color: var(--navy);
+    font: 400 1.35rem / 1.35 var(--display);
+  }
+
+  .large div {
+    padding-block: 1rem;
+  }
+
+  strong {
+    font: 400 2rem / 1.2 var(--display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Phones with very large letters */
+  @media (max-width: 17em) {
+    div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

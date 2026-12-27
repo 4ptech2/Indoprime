@@ -178,8 +178,10 @@ for (const address of pages) {
         expect(file.headers()['content-type']).toBe('application/pdf');
       }
       for (const href of links.filter((link) => link.startsWith('#'))) await expect(page.locator(href)).toHaveCount(1);
+      // The two official websites where a buyer can check what we say.
+      const official = ['https://www.trade-tariff.service.gov.uk/commodities/6302600090?country=IN', 'https://www.mca.gov.in/'];
       const allowed = /^(\/|#|mailto:laveena\.belani@ipgexports\.com($|\?subject=Bath%20linen%20enquiry&body=)|tel:\+919833385579$|https:\/\/wa\.me\/919833385579\?text=)/;
-      expect(links.filter((href) => !allowed.test(href))).toEqual([]);
+      expect(links.filter((href) => !allowed.test(href) && !official.includes(href))).toEqual([]);
     });
 
     for (const [name, viewport] of [['wide screen', WIDE], ['phone', PHONE]] as const) {

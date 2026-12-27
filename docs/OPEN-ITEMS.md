@@ -7,7 +7,9 @@ Facts that are missing or need the owner. Nothing here is on the public pages.
 1. Compare the company number (CIN) with the certificate of incorporation.
 2. Are the five checks on the About page what really happens on each order?
 3. Read and approve the Importing page.
-4. How long should enquiries be kept? The draft says 24 months. Who else reads the mailbox?
+   - The UK figures match the official UK Trade Tariff for code 6302600090 from India, read on 27 December 2026: 0% with proof of origin, 12% standard, 20% VAT.
+   - The UAE figures match what the Indian Trade Portal says, read on the same day: Indian goods pay 5% there without the agreement, and textiles became free of duty at once under it. The portal speaks of textiles as a group, not of code 6302.60. A UAE buyer's clearing agent can confirm the code in one message.
+4. How long should enquiries be kept? The privacy page now says 24 months, as in the draft. Who else reads the mailbox?
 5. Who has the Namecheap login?
 
 ## Whenever they are ready

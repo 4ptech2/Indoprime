@@ -1,0 +1,118 @@
+---
+// The owner approves this page before launch, above all how long enquiries are kept (docs/OPEN-ITEMS.md).
+import company from '../data/company.json';
+import Base from '../layouts/Base.astro';
+
+const { contact, legalName } = company;
+---
+
+<Base
+  title="Privacy | Indoprime"
+  description="What this website receives when you send an enquiry, why, who handles it for us, and how to have it deleted."
+>
+  <section class="intro">
+    <div class="wrap">
+      <h1>Privacy</h1>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap">
+      <div class="part">
+        <h2>Who we are</h2>
+        <p>
+          {legalName}, at the registered office shown below. Write to {contact.name} at
+          <a href={`mailto:${contact.email}`}>{contact.email}</a> about anything on this page.
+        </p>
+      </div>
+      <div class="part">
+        <h2>What we receive</h2>
+        <div>
+          <p>
+            When you send the form: your name, company, email address, country, and whatever else you choose to write. When you
+            write by email or WhatsApp: what you send us. The form's spam check looks at technical details of your browser and
+            connection to tell people from bots.
+          </p>
+          <p>Your list of chosen towels, and what you type into the form, stay in your own browser until you send them.</p>
+        </div>
+      </div>
+      <div class="part">
+        <h2>Visits</h2>
+        <p>We count page visits without cookies. We use no advertising trackers.</p>
+      </div>
+      <div class="part">
+        <h2>Why</h2>
+        <p>
+          To answer you, to prepare a quotation or samples, and to carry out an order if you place one. We don't add you to a
+          mailing list.
+        </p>
+      </div>
+      <div class="part">
+        <h2>Who handles it for us</h2>
+        <p>
+          Cloudflare hosts this website, runs the spam check and counts visits. Resend delivers the form to our mailbox. Google
+          runs our email. WhatsApp carries your message if you use it. They may handle data outside your country.
+        </p>
+      </div>
+      <div class="part">
+        <h2>How long</h2>
+        <p>
+          We keep enquiries for 24 months after our last contact, and order records for as long as Indian tax and company law
+          requires.
+        </p>
+      </div>
+      <div class="part">
+        <h2>Your choices</h2>
+        <p>
+          Ask us for a copy of your details, to correct them or to delete them. We answer within one month. If you are unhappy
+          with our answer, you can complain to your data protection authority. In the UK that is the Information Commissioner's
+          Office.
+        </p>
+      </div>
+      <p class="date">Last updated 27 December 2026</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-block-end: clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .part {
+    display: grid;
+    gap: 0.5rem 3rem;
+    padding-block: 1.5rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .part:first-child {
+    padding-block-start: 0;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  p + p {
+    margin-block-start: 0.75rem;
+  }
+
+  .date {
+    margin-block-start: 1.5rem;
+    color: var(--grey);
+  }
+
+  @media (min-width: 51.25em) {
+    .part {
+      grid-template-columns: 4fr 8fr;
+      padding-block: 1.9rem;
+    }
+
+    h2 {
+      margin-block-start: -0.15rem;
+    }
+  }
+</style>

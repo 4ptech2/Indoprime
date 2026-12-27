@@ -57,7 +57,13 @@ The owner asked on 27 December 2026 for all stages in one go, by the designer's 
 | "Request samples" chooses samples once. A reload keeps what the visitor chose afterwards | The form should not overrule the buyer |
 | Texts that section 7 does not give: "Towels", "See all towels", "Add more towels", "Please check these fields:", "Your text is long, so these two carry a shorter one.", "Copy the whole text", "One more step: tick the box above.", "This form needs JavaScript. Please write to us by WhatsApp, phone or email instead.", and "Write to us directly" beside the form | The form needs them. None adds a claim |
 | The country suggestions are a plain list in `src/data/countries.json` | They help with typing. Any other text is accepted too |
-| More files than in section 10: `EnquiryForm`, `Field`, `enquiry.ts`, `enquiry-text.ts`, `spam-check.ts`, and a small test server with stand-ins for the spam check and the email service | Each keeps one matter in one place. The tests send real enquiries through the real handler without reaching anybody's mailbox |
+| The catalogue lies open like the booklet on wide screens: the cover is a right-hand page with the introduction beside it, the back is a left-hand page with the download beside it | It follows the brief's order of pages and fills the two empty halves with something useful |
+| Without JavaScript a catalogue page leads to the same page of the PDF | It then still opens larger |
+| The Importing page has a small table below the texts on FOB and CIF: which part of the way is "In our price" and which "You pay" | It answers "who pays the freight" at a glance. "Duty, VAT and transport from your port: You pay" follows from the two terms themselves. The owner reads it with the rest of the page |
+| The privacy page says "24 months" and "Last updated 27 December 2026", the draft's own proposal | A page with open brackets can't go online. Both wait for the owner's approval |
+| The privacy page also says that what is typed into the form stays in the browser until it is sent | Because it does, see above |
+| Short texts that section 7 does not give: "Choose a page to see it larger." on the catalogue page, and the names of the parts in the Importing table | A heading or a tool needs a line |
+| More files than in section 10: `EnquiryForm`, `Facts`, `Field`, `enquiry.ts`, `enquiry-text.ts`, `spam-check.ts`, and a small test server with stand-ins for the spam check and the email service | Each keeps one matter in one place. The tests send real enquiries through the real handler without reaching anybody's mailbox |
 
 ## Public repository
 
